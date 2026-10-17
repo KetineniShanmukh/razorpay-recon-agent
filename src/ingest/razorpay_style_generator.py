@@ -1,5 +1,6 @@
-"""Generates synthetic Payments + Settlements data shaped exactly like
-Razorpay's real API entities.
+"""Generates synthetic Payments data shaped exactly like Razorpay's real
+Payment entity. (Refunds, settlements, the settlement recon report and the
+bank statement are built downstream in settlement_chain.py.)
 
 This project does not call the live Razorpay API — a real dashboard account
 needs PAN-based KYC, which isn't available here. Instead, this module
@@ -20,6 +21,8 @@ import string
 from datetime import datetime, timedelta, timezone
 
 from faker import Faker
+
+from src.ingest.rate_card import expected_fee
 
 METHODS = ["card", "upi", "netbanking", "wallet"]
 # Weighted so most payments succeed, some fail/refund, like a real gateway.
@@ -77,15 +80,14 @@ def generate_payments(n: int = 80, start_date: datetime | None = None, seed: int
         )
         status = random.choice(STATUSES)
         captured = status in ("captured", "refunded")
-        fee_paise = int(round(amount_paise * 0.02)) if captured else 0
-        tax_paise = int(round(fee_paise * 0.18))  # GST on the fee, like Razorpay's real fee structure
-
         error_code, error_description = (None, None)
         if status == "failed":
             error_code, error_description = random.choice(FAILURE_REASONS)
 
         vendor = fake.company()
         method = random.choice(METHODS)
+        # Fee + GST per the merchant's contracted rate card; failed payments cost nothing.
+        fee_paise, tax_paise = expected_fee(method, amount_paise) if captured else (0, 0)
 
         payments.append({
             "id": _random_id("pay_"),
@@ -113,64 +115,3 @@ def generate_payments(n: int = 80, start_date: datetime | None = None, seed: int
         })
 
     return payments
-
-
-def generate_settlements(payments: list[dict], seed: int = 42, settlement_lag_days: int = 2) -> list[dict]:
-    """Batch captured payments into daily settlement records, matching
-    Razorpay's real Settlement entity shape.
-
-    Real Razorpay settlements batch a day's captured payments together and
-    pay out ~T+2 days later with a bank UTR reference. The payout is net of:
-    - fees + GST on every captured payment, and
-    - refunds. Razorpay keeps its fee on a refunded payment, so a refunded
-      payment still costs the merchant its fee + tax.
-
-    Simplification until refunds get their own timestamps (refunds.csv,
-    milestone M1): a refund is assumed to be processed on the same day as
-    its capture, so it's deducted from that day's batch.
-
-    If a day's refunds exceed its takings, the net is zero or negative and
-    nothing can be paid out. That day's batch rolls into the next day's
-    settlement, just as Razorpay recovers a negative balance from the next
-    payout. A deficit still left after the last day stays pending (not
-    settled) rather than producing a negative settlement.
-    """
-    random.seed(seed + 1)  # different stream from generate_payments
-
-    batches: dict[str, list[dict]] = {}
-    for p in payments:
-        if not p["captured"]:
-            continue
-        day_key = datetime.fromtimestamp(p["created_at"], tz=timezone.utc).date().isoformat()
-        batches.setdefault(day_key, []).append(p)
-
-    settlements = []
-    carried: list[dict] = []  # payments from earlier days that couldn't be paid out yet
-    for day_key, batch in sorted(batches.items()):
-        batch = carried + batch
-        gross = sum(p["amount"] for p in batch)
-        fees = sum(p["fee"] for p in batch)
-        tax = sum(p["tax"] for p in batch)
-        refunds = sum(p["amount_refunded"] for p in batch)
-        net = gross - fees - tax - refunds
-
-        if net <= 0:
-            carried = batch
-            continue
-        carried = []
-
-        settled_date = datetime.fromisoformat(day_key).replace(tzinfo=timezone.utc) + timedelta(
-            days=settlement_lag_days
-        )
-        settlements.append({
-            "id": _random_id("setl_"),
-            "entity": "settlement",
-            "amount": net,
-            "status": "processed",
-            "fees": fees,
-            "tax": tax,
-            "utr": "".join(random.choices(string.digits, k=12)),
-            "created_at": int(settled_date.timestamp()),
-        })
-
-    return settlements
