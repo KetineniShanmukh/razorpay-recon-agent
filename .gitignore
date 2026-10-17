@@ -21,3 +21,6 @@ data/output/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local video editing outputs (large binaries)
+docs/video_edit/*.mp4

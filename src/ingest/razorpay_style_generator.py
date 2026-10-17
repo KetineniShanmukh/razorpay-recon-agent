@@ -119,11 +119,21 @@ def generate_settlements(payments: list[dict], seed: int = 42, settlement_lag_da
     """Batch captured payments into daily settlement records, matching
     Razorpay's real Settlement entity shape.
 
-    Real Razorpay settlements batch a day's captured payments together, net
-    of fees/tax, and pay out ~T+2 days later with a bank UTR reference. This
-    isn't wired into the matching engine yet (that reconciles at the
-    payment level) — it's provided as a second authentic data source for
-    the "Payments/Settlements" pairing the buildathon brief mentions.
+    Real Razorpay settlements batch a day's captured payments together and
+    pay out ~T+2 days later with a bank UTR reference. The payout is net of:
+    - fees + GST on every captured payment, and
+    - refunds. Razorpay keeps its fee on a refunded payment, so a refunded
+      payment still costs the merchant its fee + tax.
+
+    Simplification until refunds get their own timestamps (refunds.csv,
+    milestone M1): a refund is assumed to be processed on the same day as
+    its capture, so it's deducted from that day's batch.
+
+    If a day's refunds exceed its takings, the net is zero or negative and
+    nothing can be paid out. That day's batch rolls into the next day's
+    settlement, just as Razorpay recovers a negative balance from the next
+    payout. A deficit still left after the last day stays pending (not
+    settled) rather than producing a negative settlement.
     """
     random.seed(seed + 1)  # different stream from generate_payments
 
@@ -135,17 +145,27 @@ def generate_settlements(payments: list[dict], seed: int = 42, settlement_lag_da
         batches.setdefault(day_key, []).append(p)
 
     settlements = []
+    carried: list[dict] = []  # payments from earlier days that couldn't be paid out yet
     for day_key, batch in sorted(batches.items()):
+        batch = carried + batch
         gross = sum(p["amount"] for p in batch)
         fees = sum(p["fee"] for p in batch)
         tax = sum(p["tax"] for p in batch)
+        refunds = sum(p["amount_refunded"] for p in batch)
+        net = gross - fees - tax - refunds
+
+        if net <= 0:
+            carried = batch
+            continue
+        carried = []
+
         settled_date = datetime.fromisoformat(day_key).replace(tzinfo=timezone.utc) + timedelta(
             days=settlement_lag_days
         )
         settlements.append({
             "id": _random_id("setl_"),
             "entity": "settlement",
-            "amount": gross - fees - tax,
+            "amount": net,
             "status": "processed",
             "fees": fees,
             "tax": tax,

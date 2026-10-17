@@ -31,6 +31,8 @@ class FakeMessages:
 class FakeClient:
     def __init__(self, response_text: str, stop_reason: str = "end_turn", stop_details=None):
         self.messages = FakeMessages(response_text, stop_reason, stop_details)
+        # Stage 3 calls client.beta.messages.create (needed for fallbacks).
+        self.beta = SimpleNamespace(messages=self.messages)
 
 
 def _setup(seed: int = 42, n: int = 80):
@@ -171,6 +173,26 @@ def test_model_refusal_is_diagnosed_with_category_not_silently_swallowed():
         assert entry["decision"] == "no_match"
         assert "refusal" in entry["reasoning"]
         assert "frontier_llm" in entry["reasoning"]
+
+
+def test_request_uses_opus_5_5_with_fallbacks_and_no_disabled_thinking():
+    """Opus 5.5 rejects thinking={"type": "disabled"} and budget_tokens with a
+    400, so the request must not send them. It must opt in to server-side
+    refusal fallbacks."""
+    payments, ledger, output, classified = _setup()
+    client = FakeClient(json.dumps({
+        "decision": "no_match", "payment_id": None, "confidence": "low", "reasoning": "x",
+    }))
+    _, audit_log = resolve_with_llm(classified, payments, ledger, output["unmatched_payment_ids"], client=client)
+
+    assert client.messages.calls, "expected at least one stage 3 call on this dataset"
+    call = client.messages.calls[0]
+    assert call["model"] == "claude-opus-5-5"
+    assert call["fallbacks"] == "default"
+    assert call["betas"] == ["server-side-fallback-2026-07-01"]
+    assert call["output_config"] == {"effort": "medium"}
+    assert "thinking" not in call
+    assert audit_log[0]["served_by"] == "claude-opus-5-5"
 
 
 def test_llm_never_double_books_a_payment_across_rows():

@@ -90,7 +90,7 @@ into a match; anything the pipeline isn't confident about becomes a classified e
   candidates score too close to call automatically).
 - **Stage 3 — LLM-assisted** ([`src/matching/llm_resolve.py`](src/matching/llm_resolve.py)): for
   the judgment-call exceptions (`date_drift`, `amount_mismatch`, `currency_fee_delta`,
-  `missing_counterpart`, `ambiguous_match`), Claude (`claude-opus-5`) is shown the ledger row, up
+  `missing_counterpart`, `ambiguous_match`), Claude (`claude-opus-5-5`) is shown the ledger row, up
   to 3 unclaimed candidate payments, and the classifier's own explanation, then required to return
   a decision with reasoning. Every call's full prompt and response is kept as an audit trail, not
   just the final verdict. `likely_duplicate` is excluded — conflict resolution already has a

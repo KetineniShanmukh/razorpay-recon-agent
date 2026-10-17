@@ -26,13 +26,19 @@ import pandas as pd
 from dotenv import load_dotenv
 from rapidfuzz import fuzz
 
-MODEL = "claude-opus-5"
+MODEL = "claude-opus-5-5"
 MAX_CANDIDATES = 3
-# Opus 5 runs adaptive thinking by default (unlike Opus 4.8/4.7) - at 1024
-# max_tokens, thinking alone could consume the whole budget and leave zero
-# tokens for the actual JSON response, which is exactly what happened in
-# testing (an empty response that failed to parse). Room to think AND answer.
-MAX_TOKENS = 4096
+# Thinking is always on for Opus 5.5 (it can't be disabled) and its tokens
+# count toward max_tokens. At 1024 on Opus 5, thinking alone once consumed
+# the whole budget and left an empty answer that failed to parse. 16000 is
+# well above what one bounded judgment call needs, and we only pay for
+# tokens actually generated, not for the ceiling.
+MAX_TOKENS = 16000
+# Opus 5.5's safety classifiers can occasionally decline a benign request
+# (we saw one refusal on Opus 5 during live testing). With server-side
+# fallbacks, the API re-runs a declined request on Anthropic's recommended
+# fallback model inside the same call instead of handing us a refusal.
+FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 # Exception types a human would resolve by judgment rather than a hard rule.
 # `likely_duplicate` is excluded: conflict resolution already has a definitive
@@ -115,13 +121,17 @@ Respond with ONLY a JSON object, no other text, in exactly this shape:
 
 
 def _call_llm(client, prompt: str) -> dict:
-    response = client.messages.create(
+    # The beta namespace is needed only for the fallbacks parameter.
+    response = client.beta.messages.create(
         model=MODEL,
         max_tokens=MAX_TOKENS,
         # Medium effort: this is a bounded judgment call on a few fields, not
-        # deep multi-step reasoning - keeps thinking token spend (and cost)
-        # proportionate to the task instead of defaulting to "high".
+        # deep multi-step reasoning. Medium is already Opus 5.5's default, but
+        # it's set explicitly so a future default change can't silently
+        # change cost or behavior.
         output_config={"effort": "medium"},
+        betas=[FALLBACK_BETA],
+        fallbacks="default",
         messages=[{"role": "user", "content": prompt}],
     )
     raw_text = "".join(block.text for block in response.content if block.type == "text").strip()
@@ -147,7 +157,15 @@ def _call_llm(client, prompt: str) -> dict:
         else:
             failure_note = f"Response could not be parsed as JSON: {raw_text[:200]}"
         parsed = {"decision": "no_match", "payment_id": None, "confidence": "low", "reasoning": failure_note}
-    return {"raw_response": raw_text, "parsed": parsed, "stop_reason": response.stop_reason}
+    # response.model names the model that actually answered - after a
+    # fallback it's the fallback model, not MODEL, and the audit trail
+    # should say so.
+    return {
+        "raw_response": raw_text,
+        "parsed": parsed,
+        "stop_reason": response.stop_reason,
+        "served_by": getattr(response, "model", MODEL),
+    }
 
 
 def resolve_with_llm(
@@ -199,6 +217,7 @@ def resolve_with_llm(
             "reasoning": parsed.get("reasoning"),
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "model": MODEL,
+            "served_by": call_result.get("served_by", MODEL),
         })
 
         decided_payment_id = parsed.get("payment_id")
