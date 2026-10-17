@@ -1,6 +1,7 @@
 """Runs the full matching pipeline against a freshly generated synthetic
 dataset and reports measured accuracy against the hidden ground truth:
-hop A (internal ledger <-> payments) and hop B (payments <-> settlements).
+hop A (internal ledger <-> payments), hop B (payments <-> settlements)
+and hop C (settlements <-> bank statement).
 
     python -m src.matching.run_eval -n 80
     python -m src.matching.run_eval -n 80 --use-llm   # also run stage 3 (costs a few API calls)
@@ -15,8 +16,9 @@ from src.ingest.razorpay_style_generator import generate_payments
 from src.ingest.settlement_chain import build_settlement_chain
 from src.ingest.synthetic_ledger import generate_ledger
 from src.matching.engine import run_matching
-from src.matching.evaluate import evaluate, evaluate_hop_b
+from src.matching.evaluate import evaluate, evaluate_hop_b, evaluate_hop_c
 from src.matching.hop_b import reconcile_hop_b
+from src.matching.hop_c import reconcile_hop_c
 from src.matching.llm_resolve import resolve_with_llm
 
 AUDIT_LOG_PATH = Path("data/generated/stage3_audit_log.json")
@@ -99,6 +101,7 @@ def main() -> None:
         print("No scoring mistakes on this run (vs ground truth).")
 
     _print_hop_b_report(chain)
+    _print_hop_c_report(chain)
 
 
 def _print_hop_b_report(chain: dict) -> None:
@@ -130,6 +133,44 @@ def _print_hop_b_report(chain: dict) -> None:
             print(f"  [{m['error']}] {m['type']} {m['id']}")
     else:
         print("No hop B mistakes on this run (vs ground truth).")
+
+
+def _print_hop_c_report(chain: dict) -> None:
+    out = reconcile_hop_c(chain["settlements"], chain["bank_statement"])
+    scored = evaluate_hop_c(out, chain["ground_truth"])
+    stats = out["stats"]
+
+    print()
+    print("=" * 70)
+    print("HOP C - settlements <-> bank statement (rules: stages 1-4)")
+    print("=" * 70)
+    print(f"Payouts: {stats['settlements']}  Bank rows: {len(chain['bank_statement'])}")
+    print(f"Payouts matched: {stats['settlements_matched']}  by stage: {stats['by_stage']}")
+    print(f"Ambiguous (left for the agent): {stats['ambiguous']}  Late credits: {stats['late_credits']}")
+    print()
+    print(f"Measured accuracy (vs truth): {scored['accuracy']:.1%}")
+    print(f"  correct={scored['correct']} wrong_match={scored['wrong_match']} missed={scored['missed']} "
+          f"false_positive={scored['false_positives']}")
+    print("  by noise type (correct / total):")
+    for noise, v in scored["by_noise"].items():
+        print(f"    {noise:<15} {v['correct']}/{v['total']}")
+
+    print()
+    print(f"Unmatched payouts: {out['unmatched_settlement_ids'] or 'none'}")
+    rows = {r["txn_id"]: r for r in chain["bank_statement"]}
+    print("Bank rows no payout explains (for the exception list / agent):")
+    for txn_id in out["unmatched_bank_txn_ids"]:
+        r = rows[txn_id]
+        amount = f"+{r['credit']:,.2f}" if r["credit"] else f"-{r['debit']:,.2f}"
+        print(f"  {txn_id} {r['txn_date']} {amount:>12}  {r['narration']}")
+
+    print()
+    if scored["mistakes"]:
+        print(f"{len(scored['mistakes'])} hop C mistake(s) vs ground truth - honest, not cherry-picked:")
+        for m in scored["mistakes"]:
+            print(f"  {m}")
+    else:
+        print("No hop C mistakes on this run (vs ground truth).")
 
 
 if __name__ == "__main__":

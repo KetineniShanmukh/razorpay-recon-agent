@@ -124,3 +124,48 @@ def evaluate_hop_b(findings: list[dict], ground_truth_3way: dict) -> dict:
             mistakes.append({"type": f["type"], "id": f["entity_id"], "error": "false_alarm"})
 
     return {"by_type": by_type, "mistakes": mistakes}
+
+
+def evaluate_hop_c(output: dict, ground_truth_3way: dict) -> dict:
+    """Score hop C payout -> bank credit matching against ground truth.
+
+    Every payout gets one verdict:
+    - correct:        matched to the right credit, or correctly left unmatched
+                      when the money never arrived (missing_credit)
+    - wrong_match:    matched to the wrong credit - the costly error, since it
+                      hides a real problem behind a false "all good"
+    - missed:         left unmatched though its credit is in the statement
+                      (safe but leaves work for a human)
+    Matching a credit that no payout explains (interest, a customer's direct
+    transfer) is counted separately as a false positive.
+    """
+    truth = ground_truth_3way["hop_c"]
+    predicted_txn = {sid: m["txn_id"] for m in output["matches"] for sid in m["settlement_ids"]}
+    kinds = {r["txn_id"]: r["kind"] for r in truth["bank_rows"]}
+
+    by_noise: dict[str, dict] = {}
+    counts = {"correct": 0, "wrong_match": 0, "missed": 0}
+    mistakes = []
+    for t in truth["settlements"]:
+        got, want = predicted_txn.get(t["settlement_id"]), t["bank_txn_id"]
+        verdict = "correct" if got == want else ("missed" if got is None else "wrong_match")
+        counts[verdict] += 1
+        bucket = by_noise.setdefault(t["noise"], {"total": 0, "correct": 0})
+        bucket["total"] += 1
+        bucket["correct"] += verdict == "correct"
+        if verdict != "correct":
+            mistakes.append({"settlement_id": t["settlement_id"], "noise": t["noise"],
+                             "error": verdict, "predicted_txn": got, "true_txn": want})
+
+    false_positives = [m["txn_id"] for m in output["matches"] if kinds.get(m["txn_id"]) != "settlement_credit"]
+    for txn_id in false_positives:
+        mistakes.append({"txn_id": txn_id, "error": "false_positive"})
+
+    total = len(truth["settlements"])
+    return {
+        **counts,
+        "false_positives": len(false_positives),
+        "accuracy": round(counts["correct"] / total, 4) if total else 1.0,
+        "by_noise": by_noise,
+        "mistakes": mistakes,
+    }

@@ -41,6 +41,7 @@ from datetime import date, datetime, timedelta, timezone
 from src.ingest.rate_card import GST_ON_FEE, expected_fee
 
 SETTLEMENT_LAG_DAYS = 2
+CLUB_MAX_GAP_DAYS = 2  # bulk credits only combine payouts this close together
 OVERCHARGE_RATE = 0.05
 HOLD_RATE = 0.03
 CHARGEBACK_RATE = 0.03
@@ -221,7 +222,11 @@ def _build_bank_statement(settlements: list[dict], rng: random.Random, unrelated
 
         if noise == "clubbed_credit" and i + 1 < len(settlements):
             size = 3 if (i + 2 < len(settlements) and rng.random() < 0.3) else 2
-            group = settlements[i:i + size]
+            # A bank batches payouts arriving on the same or adjacent days,
+            # not ones a week apart that happen to be neighbours in the list.
+            group = [g for g in settlements[i:i + size]
+                     if (_day(g["created_at"]) - _day(s["created_at"])).days <= CLUB_MAX_GAP_DAYS]
+        if noise == "clubbed_credit" and i + 1 < len(settlements) and len(group) >= 2:
             row = {
                 "_date": _day(group[-1]["created_at"]),
                 "narration": f"{GATEWAY_NARRATION}-BULK STLMT",
@@ -230,7 +235,7 @@ def _build_bank_statement(settlements: list[dict], rng: random.Random, unrelated
             }
             rows.append(row)
             settlement_truth += [{"settlement_id": g["id"], "_row": row, "noise": "clubbed_credit"} for g in group]
-            i += size
+            i += len(group)
             continue
         if noise == "clubbed_credit":
             noise = "clean"  # nothing left to club with
