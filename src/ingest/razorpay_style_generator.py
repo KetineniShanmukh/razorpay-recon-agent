@@ -24,6 +24,7 @@ from faker import Faker
 
 from src.ingest.rate_card import expected_fee
 
+DEFAULT_START_DATE = datetime(2026, 9, 1, tzinfo=timezone.utc)
 METHODS = ["card", "upi", "netbanking", "wallet"]
 # Weighted so most payments succeed, some fail/refund, like a real gateway.
 STATUSES = ["captured", "captured", "captured", "captured", "failed", "refunded"]
@@ -67,7 +68,10 @@ def generate_payments(n: int = 80, start_date: datetime | None = None, seed: int
     fake = Faker()
     Faker.seed(seed)
 
-    start_date = start_date or (datetime.now(timezone.utc) - timedelta(days=30))
+    # Fixed default, not "30 days before now": with a moving start, the same
+    # seed produced different calendar days on different runs, which changed
+    # how payments group into daily payouts and made results unreproducible.
+    start_date = start_date or DEFAULT_START_DATE
 
     payments = []
     for _ in range(n):

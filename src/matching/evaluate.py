@@ -79,3 +79,48 @@ def evaluate(results: list[dict], ground_truth: dict) -> dict:
         "overall_accuracy": accuracy,
         "mistakes": mistakes,
     }
+
+
+def evaluate_hop_b(findings: list[dict], ground_truth_3way: dict) -> dict:
+    """Score hop B findings against the injected breaks.
+
+    Each finding type is compared as a set of ids (payment ids for fee and
+    unsettled checks, entity ids for refunds, chargebacks and pending items).
+    Reported as precision (were the flags right?) and recall (did we catch
+    them all?). A miss on a break is worse than a false alarm, and the
+    mistakes list says which happened.
+
+    Pending chargebacks are left out of `awaiting_payout`: an adjustment that
+    hasn't hit a payout yet appears in no feed we receive, so no system could
+    see it.
+    """
+    truth = ground_truth_3way["hop_b"]
+    pending = set(truth["pending_negative_balance_ids"])
+    truth_sets = {
+        "fee_overcharge": {o["payment_id"] for o in truth["fee_overcharges"]},
+        "unsettled_payment": set(truth["unsettled_payment_ids"]),
+        "chargeback": {c["adjustment_id"] for c in truth["chargebacks"]} - pending,
+        "refund_deduction": set(truth["refund_ids"]) - pending,
+        "awaiting_payout": {i for i in pending if not i.startswith("adj_")},
+    }
+    key = {"fee_overcharge": "payment_id", "unsettled_payment": "payment_id"}
+
+    by_type = {}
+    mistakes = []
+    for type_, expected in truth_sets.items():
+        predicted = {f[key.get(type_, "entity_id")] for f in findings if f["type"] == type_}
+        tp, fp, fn = expected & predicted, predicted - expected, expected - predicted
+        by_type[type_] = {
+            "truth": len(expected), "flagged": len(predicted), "correct": len(tp),
+            "precision": round(len(tp) / len(predicted), 4) if predicted else 1.0,
+            "recall": round(len(tp) / len(expected), 4) if expected else 1.0,
+        }
+        mistakes += [{"type": type_, "id": i, "error": "false_alarm"} for i in sorted(fp)]
+        mistakes += [{"type": type_, "id": i, "error": "missed"} for i in sorted(fn)]
+
+    # Break types we check for but never inject must stay silent on clean data.
+    for f in findings:
+        if f["type"] not in truth_sets:
+            mistakes.append({"type": f["type"], "id": f["entity_id"], "error": "false_alarm"})
+
+    return {"by_type": by_type, "mistakes": mistakes}

@@ -1,5 +1,6 @@
 """Runs the full matching pipeline against a freshly generated synthetic
-dataset and reports measured accuracy against the hidden ground truth.
+dataset and reports measured accuracy against the hidden ground truth:
+hop A (internal ledger <-> payments) and hop B (payments <-> settlements).
 
     python -m src.matching.run_eval -n 80
     python -m src.matching.run_eval -n 80 --use-llm   # also run stage 3 (costs a few API calls)
@@ -11,9 +12,11 @@ from pathlib import Path
 
 from src.exceptions.classifier import classify_exceptions, summarize_exceptions
 from src.ingest.razorpay_style_generator import generate_payments
+from src.ingest.settlement_chain import build_settlement_chain
 from src.ingest.synthetic_ledger import generate_ledger
 from src.matching.engine import run_matching
-from src.matching.evaluate import evaluate
+from src.matching.evaluate import evaluate, evaluate_hop_b
+from src.matching.hop_b import reconcile_hop_b
 from src.matching.llm_resolve import resolve_with_llm
 
 AUDIT_LOG_PATH = Path("data/generated/stage3_audit_log.json")
@@ -42,7 +45,10 @@ def main() -> None:
     parser.add_argument("--use-llm", action="store_true", help="Also run stage 3 (LLM-assisted resolution).")
     args = parser.parse_args()
 
-    payments = generate_payments(n=args.num_transactions, seed=args.seed)
+    # Same pipeline as generate_data: the chain applies fee overcharges, so
+    # the ledger is built from the chain's copy of the payments.
+    chain = build_settlement_chain(generate_payments(n=args.num_transactions, seed=args.seed), seed=args.seed)
+    payments = chain["payments"]
     ledger, ground_truth = generate_ledger(payments, seed=args.seed)
 
     output = run_matching(payments, ledger)
@@ -91,6 +97,39 @@ def main() -> None:
     else:
         print()
         print("No scoring mistakes on this run (vs ground truth).")
+
+    _print_hop_b_report(chain)
+
+
+def _print_hop_b_report(chain: dict) -> None:
+    out = reconcile_hop_b(chain["payments"], chain["refunds"], chain["settlements"], chain["settlement_recon"])
+    scored = evaluate_hop_b(out["findings"], chain["ground_truth"])
+    stats = out["stats"]
+
+    print()
+    print("=" * 70)
+    print("HOP B - payments <-> settlements (rules only, by design)")
+    print("=" * 70)
+    print(f"Settlements: {len(chain['settlements'])}  Recon lines: {len(chain['settlement_recon'])}")
+    print(f"Breaks found: {stats['breaks']}  (money at stake: Rs.{stats['money_at_stake_paise'] / 100:,.2f})")
+    print()
+    print("Measured against ground truth (correct / injected, precision, recall):")
+    for type_, v in scored["by_type"].items():
+        print(f"  {type_:<18} {v['correct']}/{v['truth']}  precision={v['precision']:.0%}  recall={v['recall']:.0%}")
+
+    print()
+    print("Breaks (every one, with explanation):")
+    for f in out["findings"]:
+        if f["severity"] == "break":
+            print(f"  [{f['type']}] {f['entity_id']} - {f['explanation']}")
+
+    print()
+    if scored["mistakes"]:
+        print(f"{len(scored['mistakes'])} hop B mistake(s) vs ground truth - honest, not cherry-picked:")
+        for m in scored["mistakes"]:
+            print(f"  [{m['error']}] {m['type']} {m['id']}")
+    else:
+        print("No hop B mistakes on this run (vs ground truth).")
 
 
 if __name__ == "__main__":
