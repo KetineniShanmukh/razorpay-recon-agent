@@ -1,6 +1,6 @@
 # Upgrade Plan: Three-Way Reconciliation + Investigating Agent
 
-Status: **planning — nothing built yet** (written 2026-10-16).
+Status: written 2026-10-16; M0–M3 built and the hop C benchmark frozen as of 2026-10-18 (see PROGRESS.md).
 
 ## Why this upgrade
 
@@ -52,18 +52,22 @@ The goal is a harder benchmark where rules alone *can't* get to 100%. On it, the
 | `refund_deduction` | Settlement reduced by a refund that the internal ledger never booked | Rules detect it; agent explains it |
 | `adjustment_deduction` | Chargeback/adjustment line reduces a settlement | Rules detect it; agent explains it |
 
-**Hop C: settlements ↔ bank**
-| Break | What happened | Who should catch it |
-|---|---|---|
-| `clean` | UTR in narration, amount exact | Rules (stage 1) |
-| `utr_missing` / `utr_truncated` | Narration lacks the full UTR | Rules by amount + date; agent if ambiguous |
-| `clubbed_credit` | Bank combined 2–3 payouts into one credit | Subset-sum (code), agent if several subsets fit |
-| `bank_charge` | Credit is short by a small bank fee, booked as a separate debit row | Agent (has to find the debit row) |
-| `delayed_credit` | Credit lands outside the normal T+2 window | Agent |
-| `missing_credit` | Settlement processed, no bank credit at all | True exception, so escalate |
-| `unrelated_credit` | Bank credit with no settlement behind it (interest, other income) | True exception, so must *not* be force-matched |
+**Hop C: settlements ↔ bank** (mix frozen 2026-10-18 — see `tests/test_benchmark_freeze.py`)
+| Break | Share | What happened | Frozen M3 rules |
+|---|---|---|---|
+| `clean` | 40% | UTR in narration, amount exact | 100% |
+| `utr_missing` | 17% | Narration has no UTR | 100% (amount + date) |
+| `utr_truncated` | 8% | Only part of the UTR | 100% (partial UTR) |
+| `clubbed_credit` | 7% | Bank combined 2–3 payouts into one credit | 100% (subset-sum) |
+| `clubbed_net_of_charge` | 6% | Bulk credit with a bank charge deducted at source, so no exact sum exists | **0%** (safe miss) |
+| `credit_net_of_charge` | 6% | Single payout, no UTR, a few rupees short | **0%** (safe miss) |
+| `delayed_credit` | 5% | Credit 4–8 days late | 100% (UTR) |
+| `missing_credit` | 4% | Payout never arrived → true exception | 100% (left unmatched) |
+| `bank_charge` | 3% | Separate charge debit to link back to its credit | credit 100%; debit unexplained |
+| `reversed_recredit` | 4% | Credited with UTR, returned next day, re-credited later without UTR | **0% — confident wrong match** on the bounced credit |
+| unrelated credits | 3 rows/seed | Interest, direct customer transfers → must not be matched | 0 false matches |
 
-Noise rates get tuned so that **rules-only lands around 75–85% on hops B+C**. That gives the agent real headroom to show (or fail to show) value. If the agent doesn't beat the baselines, we report that honestly.
+The first seven types were the original design. On them, rules scored 100% over 40 seeds, which left the agent no headroom. The three hard types were then added once and frozen *before any agent code*. Two types from the first draft were dropped as unrealistic at this scale: split credits (payout splits happen mainly at transfer limits far above these amounts) and same-amount collisions (daily payouts are sums of random payments, so equal totals don't occur naturally). **Measured baseline, 40 seeds: frozen rules 83.9% (787/938), 22 wrong matches (all reversal traps), 129 safe misses.** This number is mostly the share of hard noise, so it is a design parameter, not a finding. The agent is judged on the 151 hard cases (how many it resolves, whether it catches the reversal traps) and on not regressing anything the rules already get right. Caveat to state publicly: rules could be extended to cover these types too. The fair comparison is *frozen rules vs. agent on cases neither was tuned to*.
 
 ## Matching pipeline (new hops)
 

@@ -1,11 +1,11 @@
 pandas>=2.2
 numpy>=1.26
-faker>=24.0
+faker==40.37.0  # pinned: the synthetic benchmark (names, descriptions) must not shift between installs
 rapidfuzz>=3.6
 python-dateutil>=2.9
 python-dotenv>=1.0
 requests>=2.31
 streamlit>=1.35
 altair>=5.0
-anthropic>=0.30
+anthropic>=1.0  # fallbacks= parameter on beta.messages.create
 pytest>=8.0

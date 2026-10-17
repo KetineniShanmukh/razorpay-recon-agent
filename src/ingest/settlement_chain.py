@@ -30,6 +30,13 @@ Hop C (settlements <-> bank), one noise type per settlement:
 - missing_credit: the payout never reached the bank.
 - bank_charge: the credit is fine, but the bank posted a separate charge
   debit with no UTR, which has to be linked back to the right credit.
+Harder, added once exact-match rules scored 100% on the types above:
+- clubbed_net_of_charge: a bulk credit with a bank charge deducted at
+  source, so no combination of payouts sums to it exactly.
+- credit_net_of_charge: a single payout, no UTR, a few rupees short.
+- reversed_recredit: credited with its full UTR, returned by the bank the
+  next day ("NEFT RETURN"), then re-credited days later without a UTR. The
+  re-credit is the real one; the first credit is a trap for UTR matching.
 Plus unrelated credits (interest, direct customer transfers) with no
 settlement behind them. These must never be force-matched.
 """
@@ -46,15 +53,22 @@ OVERCHARGE_RATE = 0.05
 HOLD_RATE = 0.03
 CHARGEBACK_RATE = 0.03
 
+# FROZEN 2026-10-18, before any agent code: the agent is scored on exactly
+# this mix. tests/test_benchmark_freeze.py fails if it changes; any change
+# must be deliberate, dated in PROGRESS.md, and re-measured for every system.
 BANK_NOISE_WEIGHTS = {
-    "clean": 0.55,
-    "utr_missing": 0.12,
+    "clean": 0.40,
+    "utr_missing": 0.17,
     "utr_truncated": 0.08,
-    "clubbed_credit": 0.10,
-    "delayed_credit": 0.07,
-    "missing_credit": 0.05,
+    "clubbed_credit": 0.07,
+    "clubbed_net_of_charge": 0.06,
+    "credit_net_of_charge": 0.06,
+    "delayed_credit": 0.05,
+    "missing_credit": 0.04,
     "bank_charge": 0.03,
+    "reversed_recredit": 0.04,
 }
+CLUBBED_TYPES = ("clubbed_credit", "clubbed_net_of_charge")
 
 OPENING_BALANCE = 250_000.00  # rupees
 GATEWAY_NARRATION = "NEFT CR-RAZORPAY SOFTWARE PVT LTD"
@@ -220,25 +234,29 @@ def _build_bank_statement(settlements: list[dict], rng: random.Random, unrelated
         s = settlements[i]
         noise = rng.choices(names, weights=weights, k=1)[0]
 
-        if noise == "clubbed_credit" and i + 1 < len(settlements):
+        if noise in CLUBBED_TYPES and i + 1 < len(settlements):
             size = 3 if (i + 2 < len(settlements) and rng.random() < 0.3) else 2
             # A bank batches payouts arriving on the same or adjacent days,
             # not ones a week apart that happen to be neighbours in the list.
             group = [g for g in settlements[i:i + size]
                      if (_day(g["created_at"]) - _day(s["created_at"])).days <= CLUB_MAX_GAP_DAYS]
-        if noise == "clubbed_credit" and i + 1 < len(settlements) and len(group) >= 2:
+        if noise in CLUBBED_TYPES and i + 1 < len(settlements) and len(group) >= 2:
+            charge = rng.choice(BANK_CHARGE_AMOUNTS) if noise == "clubbed_net_of_charge" else 0.0
             row = {
                 "_date": _day(group[-1]["created_at"]),
                 "narration": f"{GATEWAY_NARRATION}-BULK STLMT",
-                "credit": round(sum(g["amount"] for g in group) / 100, 2), "debit": 0.0,
+                "credit": round(sum(g["amount"] for g in group) / 100 - charge, 2), "debit": 0.0,
                 "_kind": "settlement_credit", "_settlement_ids": [g["id"] for g in group],
+                "_charge": charge,
             }
             rows.append(row)
-            settlement_truth += [{"settlement_id": g["id"], "_row": row, "noise": "clubbed_credit"} for g in group]
+            settlement_truth += [{"settlement_id": g["id"], "_row": row, "noise": noise} for g in group]
             i += len(group)
             continue
         if noise == "clubbed_credit":
             noise = "clean"  # nothing left to club with
+        elif noise == "clubbed_net_of_charge":
+            noise = "credit_net_of_charge"
 
         i += 1
         if noise == "missing_credit":
@@ -247,17 +265,36 @@ def _build_bank_statement(settlements: list[dict], rng: random.Random, unrelated
 
         credit_date = _day(s["created_at"])
         narration = f"{GATEWAY_NARRATION}-{s['utr']}"
-        if noise == "utr_missing":
+        charge = 0.0
+        if noise in ("utr_missing", "credit_net_of_charge"):
             narration = GATEWAY_NARRATION
         elif noise == "utr_truncated":
             narration = f"{GATEWAY_NARRATION}-{s['utr'][:rng.randint(5, 8)]}"
         elif noise == "delayed_credit":
             credit_date += timedelta(days=rng.randint(4, 8))
+        if noise == "credit_net_of_charge":
+            charge = rng.choice(BANK_CHARGE_AMOUNTS)
+
+        if noise == "reversed_recredit":
+            # First attempt lands with the full UTR, then bounces back.
+            bounced = {
+                "_date": credit_date, "narration": narration,
+                "credit": round(s["amount"] / 100, 2), "debit": 0.0,
+                "_kind": "reversed_credit", "_settlement_ids": [s["id"]],
+            }
+            rows.append(bounced)
+            rows.append({
+                "_date": credit_date + timedelta(days=1), "narration": f"NEFT RETURN-{s['utr']}-ACCT VALIDATION FAILED",
+                "credit": 0.0, "debit": round(s["amount"] / 100, 2),
+                "_kind": "reversal_debit", "_settlement_ids": [s["id"]], "_linked_row": bounced,
+            })
+            credit_date += timedelta(days=1 + rng.randint(2, 4))
+            narration = GATEWAY_NARRATION
 
         row = {
             "_date": credit_date, "narration": narration,
-            "credit": round(s["amount"] / 100, 2), "debit": 0.0,
-            "_kind": "settlement_credit", "_settlement_ids": [s["id"]],
+            "credit": round(s["amount"] / 100 - charge, 2), "debit": 0.0,
+            "_kind": "settlement_credit", "_settlement_ids": [s["id"]], "_charge": charge,
         }
         rows.append(row)
         settlement_truth.append({"settlement_id": s["id"], "_row": row, "noise": noise})
@@ -303,6 +340,8 @@ def _build_bank_statement(settlements: list[dict], rng: random.Random, unrelated
             "kind": r["_kind"],
             "settlement_ids": r["_settlement_ids"],
             "linked_txn_id": r["_linked_row"]["txn_id"] if "_linked_row" in r else None,
+            # Bank charge deducted at source from this credit, in paise (0 if none).
+            "deducted_charge_paise": int(round(r.get("_charge", 0.0) * 100)),
         } for r in rows],
     }
     statement = [{

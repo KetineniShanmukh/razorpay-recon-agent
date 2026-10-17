@@ -31,12 +31,40 @@ def _matched(out: dict) -> dict:
     return {m["txn_id"]: (m["stage"], m["settlement_ids"]) for m in out["matches"]}
 
 
+# Noise types added after the rules were written (and frozen) precisely
+# because exact-match rules can't settle them. Rules may fail only on these.
+HARD_NOISE = {"clubbed_net_of_charge", "credit_net_of_charge", "reversed_recredit"}
+
+
 @pytest.mark.parametrize("seed", range(15))
-def test_rules_make_no_wrong_matches_on_generated_data(seed):
+def test_rules_are_perfect_on_the_original_noise_and_fail_only_on_the_hard_types(seed):
     chain = build_settlement_chain(generate_payments(n=80, seed=seed), seed=seed)
     scored = evaluate_hop_c(reconcile_hop_c(chain["settlements"], chain["bank_statement"]), chain["ground_truth"])
-    assert scored["wrong_match"] == 0 and scored["false_positives"] == 0
-    assert scored["mistakes"] == []
+    for noise, v in scored["by_noise"].items():
+        if noise not in HARD_NOISE:
+            assert v["correct"] == v["total"], f"rules regressed on {noise}"
+    kinds = {r["txn_id"]: r["kind"] for r in chain["ground_truth"]["hop_c"]["bank_rows"]}
+    for m in scored["mistakes"]:
+        if m["error"] == "false_positive":
+            # The only credit rules may wrongly claim is a bounced one (the UTR trap).
+            assert kinds[m["txn_id"]] == "reversed_credit"
+        else:
+            assert m["noise"] in HARD_NOISE
+
+
+def test_reversed_credit_is_a_trap_for_utr_matching():
+    # Credited with the full UTR, returned the next day, re-credited without one.
+    settlements = [_setl("s1", 3, 1_000_000, "111122223333")]
+    bank = [
+        _credit("b1", 3, 10_000.00, f"{GW}-111122223333"),
+        {**_credit("b2", 4, 0.0, "NEFT RETURN-111122223333-ACCT VALIDATION FAILED"), "debit": 10_000.00},
+        _credit("b3", 7, 10_000.00, GW),
+    ]
+    out = reconcile_hop_c(settlements, bank)
+    # The frozen rules take the bounced credit: a confident wrong match, which
+    # is exactly the failure the agent has to do better on.
+    assert _matched(out) == {"b1": ("utr_exact", ["s1"])}
+    assert "b3" in out["unmatched_bank_txn_ids"]
 
 
 def test_full_utr_matches_even_when_the_credit_is_late():
@@ -115,11 +143,15 @@ def test_payout_that_never_arrived_stays_unmatched():
 def test_scorer_separates_wrong_matches_from_misses():
     chain = build_settlement_chain(generate_payments(n=80, seed=3), seed=3)
     out = reconcile_hop_c(chain["settlements"], chain["bank_statement"])
-    first, second = out["matches"][0], out["matches"][1]
-    out["matches"] = [{**first, "txn_id": second["txn_id"]}] + out["matches"][2:]
+    baseline = evaluate_hop_c(out, chain["ground_truth"])
+    utr_matches = [m for m in out["matches"] if m["stage"] == "utr_exact"]
+    first, second = utr_matches[0], utr_matches[1]
+    out["matches"] = [{**first, "txn_id": second["txn_id"]}] + [
+        m for m in out["matches"] if m is not first and m is not second
+    ]
     scored = evaluate_hop_c(out, chain["ground_truth"])
-    assert scored["wrong_match"] == len(first["settlement_ids"])
-    assert scored["missed"] == len(second["settlement_ids"])
+    assert scored["wrong_match"] == baseline["wrong_match"] + len(first["settlement_ids"])
+    assert scored["missed"] == baseline["missed"] + len(second["settlement_ids"])
 
 
 @pytest.mark.parametrize("seed", range(30))

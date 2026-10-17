@@ -14,6 +14,10 @@ from src.ingest.settlement_chain import _settle, build_settlement_chain
 SEEDS = range(12)
 
 
+def _paise(rupees: float) -> int:
+    return int(round(rupees * 100))
+
+
 def _chain(seed: int, n: int = 80) -> dict:
     return build_settlement_chain(generate_payments(n=n, seed=seed), seed=seed)
 
@@ -98,9 +102,13 @@ def test_bank_rows_match_their_settlements_per_noise_type(seed):
             continue
 
         row = bank[t["bank_txn_id"]]
-        group = rows_by_txn[row["txn_id"]]["settlement_ids"]
+        row_truth = rows_by_txn[row["txn_id"]]
+        group = row_truth["settlement_ids"]
+        assert row_truth["kind"] == "settlement_credit"
         assert t["settlement_id"] in group
-        assert row["credit"] == round(sum(settlements[g]["amount"] for g in group) / 100, 2)
+        charge = row_truth["deducted_charge_paise"]
+        assert _paise(row["credit"]) == sum(settlements[g]["amount"] for g in group) - charge
+        assert (charge > 0) == t["noise"].endswith("net_of_charge")
 
         settled_on = datetime.fromtimestamp(s["created_at"], tz=timezone.utc).date()
         credited_on = date.fromisoformat(row["txn_date"])
@@ -110,10 +118,21 @@ def test_bank_rows_match_their_settlements_per_noise_type(seed):
             assert not any(ch.isdigit() for ch in row["narration"])
         elif t["noise"] == "utr_truncated":
             assert s["utr"] not in row["narration"] and row["narration"][-5:] in s["utr"]
-        elif t["noise"] == "clubbed_credit":
+        elif t["noise"] in ("clubbed_credit", "clubbed_net_of_charge"):
             assert 2 <= len(group) <= 3 and s["utr"] not in row["narration"]
+        elif t["noise"] == "credit_net_of_charge":
+            assert len(group) == 1 and not any(ch.isdigit() for ch in row["narration"])
         elif t["noise"] == "delayed_credit":
             assert 4 <= (credited_on - settled_on).days <= 8
+        elif t["noise"] == "reversed_recredit":
+            # The real credit carries no UTR and arrives after the bounced one was returned.
+            assert not any(ch.isdigit() for ch in row["narration"])
+            [bounced] = [b for b in hop_c["bank_rows"]
+                         if b["kind"] == "reversed_credit" and b["settlement_ids"] == [s["id"]]]
+            [returned] = [b for b in hop_c["bank_rows"] if b["linked_txn_id"] == bounced["txn_id"]]
+            assert s["utr"] in bank[bounced["txn_id"]]["narration"]
+            assert bank[returned["txn_id"]]["debit"] == bank[bounced["txn_id"]]["credit"] == row["credit"]
+            assert bank[bounced["txn_id"]]["txn_date"] < bank[returned["txn_id"]]["txn_date"] < row["txn_date"]
 
 
 @pytest.mark.parametrize("seed", SEEDS)
@@ -127,6 +146,8 @@ def test_bank_charges_link_to_a_same_day_credit_and_unrelated_rows_link_to_nothi
             assert charge["txn_date"] == credit["txn_date"]
         elif t["kind"] == "unrelated_credit":
             assert t["settlement_ids"] == [] and t["linked_txn_id"] is None
+        elif t["kind"] == "reversal_debit":
+            assert bank[t["txn_id"]]["debit"] == bank[t["linked_txn_id"]]["credit"]
 
 
 @pytest.mark.parametrize("seed", SEEDS)
@@ -145,8 +166,8 @@ def test_same_seed_gives_identical_output():
 def test_every_hop_c_noise_type_appears_across_seeds():
     seen = {t["noise"] for seed in range(30) for t in _chain(seed)["ground_truth"]["hop_c"]["settlements"]}
     assert seen == {
-        "clean", "utr_missing", "utr_truncated", "clubbed_credit",
-        "delayed_credit", "missing_credit", "bank_charge",
+        "clean", "utr_missing", "utr_truncated", "clubbed_credit", "clubbed_net_of_charge",
+        "credit_net_of_charge", "delayed_credit", "missing_credit", "bank_charge", "reversed_recredit",
     }
 
 
