@@ -60,3 +60,8 @@ def test_parallel_jobs_generate_exactly_the_frozen_benchmark_data():
     for seed, chain in zip(seeds, parallel):
         sequential = build_settlement_chain(generate_payments(n=80, seed=seed), seed=seed)
         assert json.dumps(chain, sort_keys=True) == json.dumps(sequential, sort_keys=True), f"seed {seed} differs"
+
+
+def test_sonnet_costs_half_of_opus_per_token():
+    usage = [{"input": 1000, "output": 1000, "cache_read": 1000, "cache_write": 1000}]
+    assert case_cost(usage, "claude-sonnet-5-5") == pytest.approx(case_cost(usage, "claude-opus-5-5") / 2)

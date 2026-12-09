@@ -21,21 +21,28 @@ import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-PRICE_PER_MTOK = {"input": 4.0, "output": 20.0, "cache_read": 0.20, "cache_write": 5.0}  # claude-opus-5-5
+# $ per million tokens. Cache writes are 1.25x input (5-minute cache).
+PRICES = {
+    "claude-opus-5-5": {"input": 4.0, "output": 20.0, "cache_read": 0.20, "cache_write": 5.0},
+    "claude-sonnet-5-5": {"input": 2.0, "output": 10.0, "cache_read": 0.10, "cache_write": 2.5},
+}
+PRICE_PER_MTOK = PRICES["claude-opus-5-5"]
 SYSTEMS = ("v1", "v2", "v2+templates", "v2+agent")
 
 
-def case_cost(usage: list[dict]) -> float:
-    return sum(u["input"] * PRICE_PER_MTOK["input"] + u["output"] * PRICE_PER_MTOK["output"]
-               + u["cache_read"] * PRICE_PER_MTOK["cache_read"] + u["cache_write"] * PRICE_PER_MTOK["cache_write"]
+def case_cost(usage: list[dict], model: str = "claude-opus-5-5") -> float:
+    p = PRICES[model]
+    return sum(u["input"] * p["input"] + u["output"] * p["output"]
+               + u["cache_read"] * p["cache_read"] + u["cache_write"] * p["cache_write"]
                for u in usage) / 1e6
 
 
 class SpendGuard:
     """Wraps the client; refuses new calls once the budget is spent (a call in flight still finishes)."""
 
-    def __init__(self, client, budget: float, already_spent: float = 0.0):
+    def __init__(self, client, budget: float, already_spent: float = 0.0, model: str = "claude-opus-5-5"):
         self.client, self.budget, self.spent, self.lock = client, budget, already_spent, threading.Lock()
+        self.model = model
         self.beta = type("Beta", (), {"messages": type("Messages", (), {"create": self._create})()})()
 
     def _create(self, **kwargs):
@@ -45,7 +52,8 @@ class SpendGuard:
         response = self.client.beta.messages.create(**kwargs)
         u = response.usage
         cost = case_cost([{"input": u.input_tokens, "output": u.output_tokens,
-                           "cache_read": u.cache_read_input_tokens or 0, "cache_write": u.cache_creation_input_tokens or 0}])
+                           "cache_read": u.cache_read_input_tokens or 0, "cache_write": u.cache_creation_input_tokens or 0}],
+                         self.model)
         with self.lock:
             self.spent += cost
         return response
@@ -69,7 +77,7 @@ def build_job_data(seed: int) -> dict:
         return build_settlement_chain(generate_payments(n=80, seed=seed), seed=seed)
 
 
-def run_job(client, seed: int, fmt: str) -> dict:
+def run_job(client, seed: int, fmt: str, model: str = "claude-opus-5-5") -> dict:
     from src.agent.agent import run_agent
     from src.agent.books import Books
     from src.agent.rules_followup import propose_actions
@@ -90,7 +98,7 @@ def run_job(client, seed: int, fmt: str) -> dict:
         s = evaluate_end_state(books.state(), truth, dev)
         return {k: s[k] for k in ("correct", "wrong", "open", "total")} | {"mistakes": s["mistakes"]}
 
-    result = {"seed": seed, "format": fmt, "systems": {}}
+    result = {"seed": seed, "format": fmt, "model": model, "data": "frozen", "systems": {}}
     result["systems"]["v1"] = score(Books(chain["settlements"], bank, out_v1))
     result["systems"]["v2"] = score(Books(chain["settlements"], bank, out_v2))
 
@@ -100,10 +108,10 @@ def run_job(client, seed: int, fmt: str) -> dict:
     result["systems"]["v2+templates"] = score(templated)
 
     agent_books = Books(chain["settlements"], bank, out_v2)
-    traces = run_agent(client, agent_books, {e["id"]: e["type"] for e in exceptions})
+    traces = run_agent(client, agent_books, {e["id"]: e["type"] for e in exceptions}, model=model)
     result["systems"]["v2+agent"] = score(agent_books) | {"journal_balanced": agent_books.journal_balanced()}
     result["traces"] = traces
-    result["agent_cost"] = sum(case_cost(t["usage"]) for t in traces)
+    result["agent_cost"] = sum(case_cost(t["usage"], model) for t in traces)
     return result
 
 
@@ -143,6 +151,7 @@ def main() -> None:
     ap.add_argument("--budget", type=float, default=15.0)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--out", default="data/results/m6_sweep.json")
+    ap.add_argument("--model", default="claude-opus-5-5", choices=sorted(PRICES))
     args = ap.parse_args()
     lo, _, hi = args.seeds.partition("-")
     seeds = list(range(int(lo), int(hi or lo) + 1))
@@ -154,12 +163,14 @@ def main() -> None:
     saved = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {"results": []}
     done = {(r["seed"], r["format"]) for r in saved["results"]}
     jobs = [(s, f) for f in args.formats.split(",") for s in seeds if (s, f) not in done]
-    guard = SpendGuard(anthropic.Anthropic(), args.budget, sum(r["agent_cost"] for r in saved["results"]))
+    if any(r.get("model", "claude-opus-5-5") != args.model for r in saved["results"]):
+        raise SystemExit(f"{out} holds results from another model; use a separate --out per model")
+    guard = SpendGuard(anthropic.Anthropic(), args.budget, sum(r["agent_cost"] for r in saved["results"]), args.model)
     print(f"{len(done)} jobs already saved, {len(jobs)} to run; budget ${args.budget:.2f}, spent so far ${guard.spent:.2f}", flush=True)
 
     lock = threading.Lock()
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        futures = {pool.submit(run_job, guard, s, f): (s, f) for s, f in jobs}
+        futures = {pool.submit(run_job, guard, s, f, args.model): (s, f) for s, f in jobs}
         for fut in as_completed(futures):
             s, f = futures[fut]
             try:

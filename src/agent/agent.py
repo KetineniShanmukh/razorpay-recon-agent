@@ -18,7 +18,7 @@ from itertools import combinations
 
 from src.agent.books import JOURNAL_ACCOUNTS, MAX_CHARGE_PAISE, Books
 
-MODEL = "claude-opus-5-5"
+MODEL = "claude-opus-5-5"   # default; run_agent(model=...) can pick claude-sonnet-5-5 (half the price)
 MAX_TOKENS = 16000          # thinking is always on and counts toward this; see llm_resolve.py
 EFFORT = "medium"           # set explicitly: Opus 5.5's default, pinned so a default change can't move cost
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
@@ -210,14 +210,15 @@ def _usage(response) -> dict:
             "cache_write": getattr(u, "cache_creation_input_tokens", 0) or 0}
 
 
-def run_case(client, ws: Workspace, kind: str, item_id: str, hint: str | None = None, max_steps: int = MAX_STEPS) -> dict:
+def run_case(client, ws: Workspace, kind: str, item_id: str, hint: str | None = None, max_steps: int = MAX_STEPS,
+             model: str = MODEL) -> dict:
     """Investigate one open item. Returns its trace; the books are updated through verified actions only."""
     messages = [{"role": "user", "content": _case_prompt(ws, kind, item_id, hint)}]
     trace = {"item": item_id, "kind": kind, "steps": [], "outcome": None, "summary": "", "served_by": [], "usage": []}
     steps = 0
     while True:
         response = client.beta.messages.create(
-            model=MODEL, max_tokens=MAX_TOKENS, output_config={"effort": EFFORT},
+            model=model, max_tokens=MAX_TOKENS, output_config={"effort": EFFORT},   # explicit: Sonnet 5.5 defaults to high
             betas=[FALLBACK_BETA], fallbacks="default",
             # Two cache breakpoints. The explicit one on the system prompt caches tools + system, which are
             # identical across cases (without it, every case's first call re-wrote ~2.8k tokens - measured in
@@ -274,10 +275,11 @@ def run_case(client, ws: Workspace, kind: str, item_id: str, hint: str | None = 
     return trace
 
 
-def run_agent(client, books: Books, hints: dict[str, str] | None = None, max_steps: int = MAX_STEPS) -> list[dict]:
+def run_agent(client, books: Books, hints: dict[str, str] | None = None, max_steps: int = MAX_STEPS,
+              model: str = MODEL) -> list[dict]:
     """Work through every open item. Items an earlier case already closed are skipped."""
     ws, traces = Workspace(books), []
     for kind, item_id in open_items(books):
         if _is_open(books, kind, item_id):
-            traces.append(run_case(client, ws, kind, item_id, (hints or {}).get(item_id), max_steps))
+            traces.append(run_case(client, ws, kind, item_id, (hints or {}).get(item_id), max_steps, model))
     return traces

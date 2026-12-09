@@ -185,3 +185,10 @@ def test_a_case_that_ends_without_acting_is_escalated_by_code():
     trace = run_case(FakeClient([_resp(_text("Not sure what this is."))]), Workspace(books), "bank_row", "r1")
     assert trace["outcome"] == "still_open" and books.row["r1"]["status"] == "open"
     assert books.log[-1]["action"]["type"] == "escalate"
+
+
+def test_model_can_be_switched_to_sonnet_with_effort_still_medium():
+    client = FakeClient([_resp(_text("Escalating."), model="claude-sonnet-5-5")])
+    run_case(client, Workspace(_trap_books()), "bank_row", "r1", model="claude-sonnet-5-5")
+    assert client.calls[0]["model"] == "claude-sonnet-5-5"
+    assert client.calls[0]["output_config"] == {"effort": "medium"}, "Sonnet 5.5 defaults to high; pin medium"
