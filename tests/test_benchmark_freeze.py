@@ -75,6 +75,11 @@ FROZEN_RULE_SOURCES = {
     # Held-out formats, frozen 2026-12-09 after the rules were measured on them and BEFORE
     # any agent code, so the formats can't be adjusted after seeing the agent's results.
     "src/ingest/bank_formats.py": "9ddafb0038b550cb02cac4464bbd1ad87f1c2b24dbf527c2bab584381a1cf0fc",
+    # Job-2 baseline (classifier + templates) and the action verifier, frozen 2026-12-09 BEFORE any
+    # agent code: loosening or tightening the verifier after seeing agent mistakes would bias the result.
+    "src/exceptions/hop_c_classifier.py": "69e0b71d09a9585cd9001318589e6bc41dcf569495e38376f8778b58ef6d6cee",
+    "src/agent/rules_followup.py": "5b884abd1aeb3019722ec8021b1a6bc291950b9831f629a70364eb19c0a0af84",
+    "src/agent/books.py": "d48303caabd96abc8ad36a3c979d76461b2126803aac7d5dfc82d5b0a562b0ff",
 }
 
 

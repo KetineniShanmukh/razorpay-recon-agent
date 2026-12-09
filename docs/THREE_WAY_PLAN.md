@@ -155,6 +155,26 @@ How Indian bank statements really differ (the dimensions):
 - C: no UTR in the narration, so v1's stages 1-2 fail and everything falls back to amount + date. v1 loses the delayed credits (4-8 days late, 39 payouts) and anything without a unique exact amount, so well below dev, roughly 75-80%. v2 recovers the delayed credits through late_exact but misses REV, so about 97% (it loses the reversal traps).
 - Overall prediction: **the rules mostly hold up on held-out formats.** The agent's measurable edge in job 1 is likely small (the reversal traps, plus whatever C costs). So job 2 (verified follow-up actions) has to carry the agent's value. This is written down now so the result can't be reframed afterwards.
 
+### M5 design: actions, verifier, end-state scoring (2026-12-09)
+
+**The fair baseline for job 2 exists too.** The frozen hop C classifier (unchanged since fc4bafe, which predates the formats) can drive *template* follow-up actions: a bank charge gets a journal entry, a missing credit gets a dispute, and so on. So "rules + templates" is the baseline the agent must beat, not "rules leave things open". That baseline relies on keywords (`CHG`, `INT.PD`, `RETURN`). On held-out wording, charges and reversal debits become `unidentified_debit` (measured: 29 + 22 rows per format in abbreviated and ref_column). That gap, plus v2's 22 wrong matches on reversal traps, is the agent's honest headroom.
+
+**Actions** (the only ways any system, rules or agent, can change the books):
+| Action | Code verifier checks (arithmetic and consistency only, never keywords) |
+|---|---|
+| `match(settlement_ids, txn_id)` | payouts and credit both open; credit = sum of payouts minus a charge of 0 to Rs.50; credit 0-10 days after the latest payout |
+| `repoint_match(settlement_id, from_txn, return_txn, to_txn)` | payout currently matched to `from`; `return` is an open debit of exactly `from`'s amount, not before it; `to` is an open credit of exactly the payout amount, not before the return |
+| `record_returned_credit(credit_txn, return_txn)` | both open, same amount, debit not before credit |
+| `book_journal(txn_id, account)` | row open; `bank_charges` needs a debit; `interest_income` / `suspense_receipt` need a credit. Builds the balanced Dr/Cr entry itself |
+| `raise_dispute(settlement_id)` | payout open, and **no open credit within 10 days that could be it** (exact, or short by a charge). A dispute about money that did arrive is rejected |
+| `escalate(item, reason)` | always allowed; leaves the item open |
+
+A rejected action changes nothing and is logged with the reason.
+
+**End-state scoring (all systems, same scorer):** after applying actions, every payout and every bank row has a final status. The ground truth says what it should be: the payout matched to its true credit, or disputed if the money is missing; a returned credit and its return debit paired; a bank charge booked to bank_charges; interest to interest_income; another payer's credit to suspense_receipt. Each item is **correct**, **wrong** (a final status that is false: the costly kind) or **open** (left for a human: safe, but not done). Headline: correct %, wrong count, open count, per format.
+
+**M5 order:** (a) actions + verifier + end-state scorer; (b) rules + templates baseline, measured on all 4 formats (free); (c) the agent: read-only tools, manual tool-use loop, fake-client tests; (d) live agent runs only after a cost estimate and the user's OK on spend.
+
 **Job 2: the follow-up work (what an analyst does after matching).** For each exception the classifier raises, the agent proposes an action: a journal entry for a bank charge or interest, a dispute to the gateway for a missing credit (quoting the UTR, amount and date), re-pointing a reversed match to its re-credit, or escalation. **Code verifies every action**: journal entries must balance to the paisa, every cited record must exist, and amounts must match the records. Scored against ground truth: correct action type, verified, and wrong-action rate (the costly one).
 
 **Headline table (M6):** rows = rules v1, rules v2, rules v2 + agent; columns = dev-format accuracy, held-out-format accuracy (per format), wrong-match rate, follow-up actions correct and verified, cost per case.

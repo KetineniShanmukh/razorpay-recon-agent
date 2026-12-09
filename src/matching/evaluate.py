@@ -253,3 +253,54 @@ def evaluate_hop_c_exceptions(exceptions: list[dict], hop_c_output: dict, ground
         "hints": hints,
         "mistakes": mistakes,
     }
+
+
+def expected_end_state(ground_truth_3way: dict, dev_bank_statement: list[dict]) -> dict:
+    """What the books should look like when hop C is fully reconciled.
+
+    dev_bank_statement is the original (dev-format) statement: row ids are the
+    same in every format, and its wording tells interest apart from other
+    payers' credits (scoring side only - systems never see this).
+    """
+    truth = ground_truth_3way["hop_c"]
+    dev = {r["txn_id"]: r for r in dev_bank_statement}
+    payout = {t["settlement_id"]: ({"status": "matched", "txn_id": t["bank_txn_id"]} if t["bank_txn_id"]
+                                   else {"status": "disputed"}) for t in truth["settlements"]}
+    returned_by = {r["linked_txn_id"]: r["txn_id"] for r in truth["bank_rows"] if r["kind"] == "reversal_debit"}
+    row = {}
+    for r in truth["bank_rows"]:
+        k = r["kind"]
+        if k == "settlement_credit":
+            row[r["txn_id"]] = {"status": "matched", "settlement_ids": sorted(r["settlement_ids"])}
+        elif k == "reversed_credit":
+            row[r["txn_id"]] = {"status": "returned_pair", "pair": returned_by[r["txn_id"]]}
+        elif k == "reversal_debit":
+            row[r["txn_id"]] = {"status": "returned_pair", "pair": r["linked_txn_id"]}
+        elif k == "bank_charge":
+            row[r["txn_id"]] = {"status": "journal", "account": "bank_charges"}
+        else:
+            interest = dev[r["txn_id"]]["narration"].startswith("INT.PD")
+            row[r["txn_id"]] = {"status": "journal", "account": "interest_income" if interest else "suspense_receipt"}
+    return {"payout": payout, "row": row}
+
+
+def evaluate_end_state(state: dict, ground_truth_3way: dict, dev_bank_statement: list[dict]) -> dict:
+    """Score final books item by item: correct, wrong (a false final status), or open (left for a human)."""
+    want = expected_end_state(ground_truth_3way, dev_bank_statement)
+    counts = {"correct": 0, "wrong": 0, "open": 0}
+    mistakes = []
+    for side in ("payout", "row"):
+        for item_id, expected in want[side].items():
+            got = dict(state[side].get(item_id, {"status": "open"}))
+            if "settlement_ids" in got:
+                got["settlement_ids"] = sorted(got["settlement_ids"])
+            if got["status"] == "open":
+                counts["open"] += 1
+            elif got == expected:
+                counts["correct"] += 1
+            else:
+                counts["wrong"] += 1
+                mistakes.append({"item": item_id, "side": side, "got": got, "want": expected})
+    total = sum(counts.values())
+    return {**counts, "total": total, "accuracy": round(counts["correct"] / total, 4) if total else 1.0,
+            "mistakes": mistakes}
