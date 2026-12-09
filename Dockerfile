@@ -7,6 +7,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src/ ./src/
 COPY dashboard/ ./dashboard/
+# Recorded agent runs, shown read-only on the three-way page (the public app never calls the API).
+COPY data/results/ ./data/results/
 
 EXPOSE 8501
 

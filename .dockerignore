@@ -8,6 +8,7 @@ __pycache__/
 .github/
 .claude/
 data/
+!data/results/
 .env
 .env.example
 tests/

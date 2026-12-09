@@ -1,154 +1,163 @@
 # Multi-Source Reconciliation + Exception Intelligence Engine
 
-Built for the **Razorpay AI Buildathon 2026 — Track 04 (AI Finance Controller)**.
+Built for the **Razorpay AI Buildathon 2026: Track 04 (AI Finance Controller)**.
 
-An agent that reconciles a payments source against an internal ledger, closing the loop with a
-match rate, a measured accuracy score, and a classified, honest exception list — no cherry-picked
-demo runs.
+It follows the money end to end: **internal ledger → Razorpay payments → settlement payouts → the
+company's bank statement**. Rules do the bulk of the matching. An **investigating AI agent** then
+handles what the rules leave behind, and **every action it takes is verified by code** before it
+touches the books. Every number below is measured against a hidden answer key, including the ones
+that don't flatter the agent.
 
-**Live demo:** https://razorpay-recon-agent-bfar8jdwabaejt6qrj9u7u.streamlit.app/
+**Live demo:** https://razorpay-recon-agent-bfar8jdwabaejt6qrj9u7u.streamlit.app/ (two pages:
+ledger ↔ payments, and the three-way reconciliation with recorded agent traces)
 **Repo:** https://github.com/KetineniShanmukh/razorpay-recon-agent
 
-> **Want to try stage 3 (LLM-assisted resolution) yourself?** Everything else on the dashboard is
-> open with no login. Stage 3 is behind a passcode purely as an anti-abuse gate, since it triggers
-> real billed API calls on a public link — **passcode: `buildathon2026`**. Full explanation of why
-> it's gated is in [Trying stage 3 yourself](#trying-stage-3-yourself) below.
+## The result in one table
+
+Bank statements on wording the rules were **never written for** (ICICI-style, and a statement that
+puts the UTR in a separate reference column). Every payout and every bank row must end up
+correctly explained:
+
+| System | Correct (372 items, 8 statements) | **Wrong** (costly) | Left for a human |
+|---|---|---|---|
+| Rules v1 | 262 (70.4%) | 8 | 102 |
+| Rules v2: strongest rules I could write, frozen before the test existed | 318 (85.5%) | 8 | 46 |
+| Rules v2 + template follow-up actions | 346 (93.0%) | **10** | 16 |
+| **Rules v2 + AI agent** (Claude Sonnet 5.5) | **372 (100%)** | **0** | **0** |
+
+Agent cost: **$0.012 per case** (3.2 API calls per case, 0 actions rejected by the verifier).
+
+The decisive cases are **reversal traps**: the bank returns a payout's credit and the gateway
+re-sends it later. Rules and templates matched those payouts to the money that bounced. The agent
+read the return line, checked amounts and dates, and moved each payout to its re-credit, and the
+verifier accepted it.
+
+**Read this before quoting it.** The sample is 8 statements. The traps come from one seed shown in
+two wordings, so that's **2 distinct traps**. On the original wording, rules + templates already
+score 100% and the agent only ties. The data is synthetic and I wrote the generator. That's why the
+evaluation is built the way it is (next section).
+
+## How the evaluation was kept honest
+
+This is the part I'd most like a reviewer to read.
+
+1. **My first benchmark was too easy, and I said so.** After hardening the bank-statement noise, my
+   own classifier showed that every hard case had exactly one correct candidate. So a one-line rule
+   extension would solve it. When you design the generator, every hard case you invent is one you
+   can also write a rule for. "Agent beats rules" on that data would have been rigged.
+2. **So the test changed to what really breaks rules: different wording.** I wrote the strongest
+   rules I could (v2, 100% on the original wording across 40 seeds) and **froze them**. Their
+   source hashes are pinned in [`tests/test_benchmark_freeze.py`](tests/test_benchmark_freeze.py).
+   Only *then* did I write held-out bank formats. Git history shows the order.
+3. **Predictions were committed before the formats existed** ([plan doc](docs/THREE_WAY_PLAN.md)):
+   strong rules would mostly survive new wording and lose only the reversal traps. Every measured
+   number landed inside its predicted range (40 seeds: 100 / 97.7 / 97.7%). That meant the agent's headroom was small.
+   I wrote that down before running it, so the result couldn't be reframed afterwards.
+4. **The baseline the agent must beat is not "rules leave things open".** It's rules + template
+   actions driven by a rule-based classifier (also frozen). That baseline scores 100% on the
+   original wording.
+5. **Every action, by any system, goes through one verifier** ([`src/agent/books.py`](src/agent/books.py)).
+   It checks amounts, dates and open status, never keywords, and it is frozen too. A rejected
+   action changes nothing. A dispute is refused while any open credit could still be that payout's
+   money.
+6. **Agent tuning is only allowed on separate seeds (40-49)**, never on the reported ones.
+7. **Bugs found in my own evaluation are reported, not hidden.** For example, parallel jobs were
+   silently generating non-benchmark data because of shared random state. I found it, fixed it, and
+   added a test that fails without the fix. Affected runs are labelled in the results file. The
+   full log is in [PROGRESS.md](PROGRESS.md).
 
 ## The problem
 
-Every payment gateway transaction should have a matching entry in a company's internal
-bookkeeping ledger. In practice it never lines up cleanly: typos, late-recorded dates, duplicate
-entries, amount mismatches from fees, and records that simply don't exist on one side. Someone —
-usually a person, by hand — has to work out which records match, which don't, and *why*. This
-project automates that loop end to end.
+Every payment should appear in the company's ledger. Every payment should be in a Razorpay
+settlement, with the right fee deducted. Every settlement should land in the bank. In practice none
+of it lines up cleanly:
+- typos and late dates in the ledger
+- fees that don't match the rate card
+- refunds netted out of payouts
+- several payouts combined into one bulk credit
+- bank charges deducted at source
+- narrations truncated or worded differently by each bank
+- credits the bank bounces back and the gateway re-sends
+- payouts that never arrive
+
+Someone has to work out what matches, what doesn't, and *why*.
 
 ## About the data
 
-Both data sources are synthetic, described honestly as such throughout — not presented as live
-data. (The buildathon brief explicitly permits a "50+ record batch of synthetic data.")
+All data is synthetic and described as such everywhere (the brief permits synthetic data).
+Payments use Razorpay's real API field names and shapes (`amount` in paise, `created_at` Unix time,
+method-specific fields, `fee`/`tax`). The live API needs PAN-based KYC, which isn't available here.
+Settlements and the settlement recon report follow Razorpay's documented settlement entities. The
+bank statement is a realistic Indian current-account CSV with free-text narrations.
 
-- **Payments**: generated locally by [`src/ingest/razorpay_style_generator.py`](src/ingest/razorpay_style_generator.py),
-  using the exact field names and structure of Razorpay's real Payments/Settlements API
-  (`id`, `entity`, `amount` in paise, `currency`, `status`, `method`, method-specific fields like
-  `card_id`/`bank`/`wallet`/`vpa`, `created_at` as a Unix timestamp, `fee`, `tax`, etc. — see
-  [razorpay.com/docs/api/payments](https://razorpay.com/docs/api/payments/)). This project doesn't
-  call the live Razorpay API — a real dashboard account requires PAN-based KYC, which isn't
-  available here — so the generator matches the real schema field-for-field instead of inventing
-  its own shape, meaning real API data could be substituted in later with no changes downstream.
-- **Internal ledger**: a synthetic ledger derived from those payments with realistic injected
-  noise — typos, date drift (including drift deliberately wider than the matching engine's
-  tolerance, so some misses are genuine, not a rigged demo), duplicate entries, amount mismatches,
-  fee/tax deltas, and rows with no counterpart at all on either side. See
-  [`src/ingest/synthetic_ledger.py`](src/ingest/synthetic_ledger.py).
-- A hidden **ground-truth answer key** is generated alongside the ledger (which row *really*
-  matches which payment) but kept out of the matching engine's input entirely — it exists purely
-  to score the engine's output afterwards, which is what makes the accuracy numbers below
-  *measured* rather than self-reported.
+Every generator also writes a **ground-truth answer key** (what really matches what, and which noise
+was injected). It is kept out of the engine entirely and used only for scoring. The noise mix,
+generator output and Faker version are frozen and fingerprinted, so the benchmark can't drift while
+the agent is being built.
 
-## Architecture
+## How it works
 
 ```mermaid
 flowchart TD
-    A[Synthetic Payments<br/>Razorpay schema] --> C
-    B[Synthetic Internal Ledger<br/>+ injected noise] --> C
-    C[Stage 1: Deterministic<br/>exact reference ID + amount + date window] --> D
-    D[Stage 2: Fuzzy<br/>widened tolerance + description similarity] --> E
-    E{Still unresolved?}
-    E -->|yes| F[Exception Classifier<br/>tags WHY: amount mismatch, missing<br/>counterpart, duplicate, fee delta...]
-    F --> G[Stage 3: LLM-assisted<br/>Claude judges ambiguous/near-miss cases<br/>with logged reasoning]
-    E -->|no| H[Matched]
-    G --> H2[Matched or confirmed exception]
-    H --> I[Streamlit Dashboard]
-    H2 --> I
-    I --> J[Results table, exception list,<br/>downloadable report]
+    L[Internal ledger] -->|hop A| P[Razorpay payments]
+    P -->|hop B| S[Settlement payouts]
+    S -->|hop C| K[Bank statement]
+    K --> R[Rules v2: UTR, partial UTR, amount + date,<br/>bulk subset-sum, returned credits, net-of-charge]
+    R --> X{Left open?}
+    X -->|yes| AG[AI agent: read-only search tools<br/>+ 6 action tools]
+    AG --> V[Code verifier: amounts, dates, open status]
+    V -->|accepted| B[Books: matched / journal / returned pair / disputed]
+    V -->|rejected, reason sent back| AG
+    X -->|no| B
 ```
 
-Each stage only sees what the previous stage couldn't resolve — cheapest and most confident first
-(exact ID match), most expensive and judgment-based last (an LLM call). Nothing is ever forced
-into a match; anything the pipeline isn't confident about becomes a classified exception instead.
+- **Hop A: ledger ↔ payments** (the original project). Deterministic match, then fuzzy match, then
+  conflict resolution, then an exception classifier, then a single-prompt Claude call for
+  judgment cases. 93-99% from rules across 9 seeds, 100% with Claude on seed 42.
+- **Hop B: payments ↔ settlements** ([`src/matching/hop_b.py`](src/matching/hop_b.py)). Rules only,
+  by design: these are exact joins and arithmetic. It catches fee overcharges against the rate
+  card, unsettled payments and refunds, chargebacks, and settlement totals that don't add up.
+  **0 mistakes over 40 seeds.**
+- **Hop C: settlements ↔ bank** ([`src/matching/hop_c.py`](src/matching/hop_c.py),
+  [`hop_c_v2.py`](src/matching/hop_c_v2.py)). Rules from most to least certain. Then an exception
+  classifier explains every leftover in plain English ([`hop_c_classifier.py`](src/exceptions/hop_c_classifier.py)).
+- **The agent** ([`src/agent/agent.py`](src/agent/agent.py)). One case per open item: debits first,
+  then credits, then payouts. It investigates with read-only tools (bank rows including the
+  reference column, payouts, and a payout-combination finder, so it never adds numbers itself).
+  Then it records a decision with an action tool, and the decision goes through the verifier.
+  Guardrails: 10-tool-call cap per case; refusals, `max_tokens` and the cap all become logged
+  escalations; a full trace of every call is kept. Built as a manual tool-use loop on the Claude
+  API with strict tool schemas, explicit effort, server-side refusal fallbacks and prompt caching.
 
-## The matching engine
+## Measured results
 
-- **Stage 1 — Deterministic** ([`src/matching/deterministic.py`](src/matching/deterministic.py)):
-  exact match on reference ID + amount (tight rounding tolerance) + a 1-day date window.
-  Confidence 1.0. Handles most typo-only noise cleanly, since typos live in the description field,
-  which this stage doesn't even look at.
-- **Stage 2 — Fuzzy** ([`src/matching/fuzzy.py`](src/matching/fuzzy.py)): two passes. Pass A
-  retries rows with a reference ID stage 1 rejected, using widened tolerance (6% amount, 5-day
-  window). Pass B handles rows with no usable reference ID at all, searching by amount/date
-  proximity and disambiguating via fuzzy description similarity — and deliberately refuses to
-  guess when the top two candidates score too close to call.
-- **Conflict resolution** ([`src/matching/engine.py`](src/matching/engine.py)): enforces that one
-  payment can only be claimed by one ledger row. When two rows both plausibly match the same
-  payment (a duplicate ledger entry), the higher-confidence one wins and the other is flagged as a
-  `likely_duplicate` exception — not silently matched twice.
-- **Exception classifier** ([`src/exceptions/classifier.py`](src/exceptions/classifier.py)): every
-  row that's still unresolved gets tagged with a real reason, not a bare "unresolved" flag. Covers
-  the four categories the buildathon brief names explicitly — `amount_mismatch`,
-  `missing_counterpart`, `likely_duplicate`, `currency_fee_delta` — plus two more precise bonus
-  categories: `date_drift` (only the date is the problem) and `ambiguous_match` (multiple
-  candidates score too close to call automatically).
-- **Stage 3 — LLM-assisted** ([`src/matching/llm_resolve.py`](src/matching/llm_resolve.py)): for
-  the judgment-call exceptions (`date_drift`, `amount_mismatch`, `currency_fee_delta`,
-  `missing_counterpart`, `ambiguous_match`), Claude (`claude-opus-5-5`) is shown the ledger row, up
-  to 3 unclaimed candidate payments, and the classifier's own explanation, then required to return
-  a decision with reasoning. Every call's full prompt and response is kept as an audit trail, not
-  just the final verdict. `likely_duplicate` is excluded — conflict resolution already has a
-  definitive winner there, nothing left to judge.
+| Hop C, 40 seeds | Original wording | SBI-style | ICICI-style | UTR in ref column |
+|---|---|---|---|---|
+| Rules v1, payouts matched | 83.9% | 83.9% | 83.9% | 79.7% |
+| Rules v2, payouts matched | 100% | 100% | 97.7% | 97.7% |
+| Rules v2 + templates, all items correct | 100% | 98.2% | 93.9% | 92.1% |
 
-## Measured results — honest, not cherry-picked
+Live agent runs (recorded in [`data/results/`](data/results/)):
+- **Sonnet 5.5, 8 held-out statements:** 372/372, 0 wrong (the table at the top).
+- **Opus 5.5, original wording, 10 statements:** 0 wrong decisions. It ties rules + templates,
+  which is expected, since that's the wording the rules were written for. (4 of these 10 ran on
+  non-benchmark data because of the bug in point 7; each comparison is still valid, and they're
+  labelled.)
 
-Run across 9 different random seeds (80 payments each), stages 1+2 only:
-
-| Seed | Measured accuracy |
-|------|-------------------|
-| 1 | 94.4% |
-| 2 | 94.0% |
-| 3 | 96.4% |
-| 7 | 98.8% |
-| 13 | 98.9% |
-| 42 | 97.6% |
-| 99 | 93.1% |
-| 123 | 97.6% |
-| 2026 | 94.0% |
-
-**Range: 93.1% – 98.9%, average ~96.1%.** This varies run to run because the noise generator
-deliberately includes noise stage 1+2 genuinely cannot resolve on their own (date drift wider than
-the fuzzy tolerance window) — a first version of this engine scored a suspicious 100% across every
-seed, which turned out to mean the matching tolerances were too neatly matched to the noise
-ranges (both designed by the same code). Real misses were added on purpose so this number means
-something.
-
-Adding stage 3 (LLM-assisted resolution) on seed 42: **97.6% → 100%** measured accuracy — the
-genuine date-drift misses got correctly resolved with sound reasoning ("date just recorded late,
-same reference ID, same amount"), while true exceptions (ledger rows with no real payment behind
-them at all) were correctly *confirmed* as exceptions rather than force-matched.
+**Cost.** Sonnet 5.5 at medium effort costs about $0.012 per case; Opus 5.5 about $0.03. A
+statement leaves about 5 open items, so the agent costs roughly 6 cents per statement on Sonnet.
+Caching the shared prompt across cases cut the cost per case by a sixth. That came from reading the
+usage numbers, not from guessing.
 
 ## Dashboard
 
-`dashboard/app.py` (Streamlit): generate synthetic demo data in-app or upload your own
-payments/ledger CSVs → preview → run reconciliation (stage 3 is an opt-in checkbox, since it costs
-API calls) → filterable results table → exception list with a breakdown chart → stage 3's full
-audit trail, expandable per row → download the full results, exceptions-only, or a plain-text
-summary report.
-
-One honesty detail: "measured accuracy" only displays when ground truth exists — i.e. only for
-generated demo data. Uploaded real data correctly shows "N/A" instead of a fabricated number.
-
-### Trying stage 3 yourself
-
-Everything in the dashboard is open with no login — generating data, uploading your own files,
-running stages 1+2, the results table, the exception list, every download — except one checkbox:
-**"Also run stage 3 (LLM-assisted resolution)"** is gated behind a passcode.
-
-That's deliberate, not evasive: stage 3 makes real Anthropic API calls billed to my account, and
-the dashboard is a public link with no authentication. Without a gate, anyone who found the link
-could spam that checkbox and run up a real bill with no rate limit. The gate fails *closed* — if
-the passcode isn't configured at all, stage 3 stays locked for everyone, including me, rather than
-defaulting open.
-
-**Passcode: `buildathon2026`** — enter it in the text field above the checkbox to unlock stage 3.
-It's not a real secret, just an anti-abuse gate — evaluators should feel free to use it.
+- **Page 1, ledger ↔ payments:** generate or upload data, run the pipeline, filter results, see the
+  exception breakdown and the stage-3 audit trail, download reports. Stage 3 makes real API calls,
+  so it sits behind an anti-abuse passcode: **`buildathon2026`** (not a secret, use it freely).
+- **Page 2, three-way reconciliation:** the held-out table above; the rules run live on any of 40
+  seeds × 4 bank wordings (free and instant); and an **agent trace viewer**, where every tool call,
+  input, result and verifier verdict of the recorded runs can be stepped through. This page never
+  calls the API.
 
 ## Running it locally
 
@@ -156,22 +165,19 @@ It's not a real secret, just an anti-abuse gate — evaluators should feel free 
 git clone https://github.com/KetineniShanmukh/razorpay-recon-agent.git
 cd razorpay-recon-agent
 python -m venv .venv
-.venv\Scripts\activate       # Windows; use `source .venv/bin/activate` on macOS/Linux
+.venv\Scripts\activate       # Windows; `source .venv/bin/activate` on macOS/Linux
 pip install -r requirements.txt
-
-# Optional: enables stage 3 (LLM-assisted resolution) — copy .env.example to .env
-# and add your ANTHROPIC_API_KEY. Everything else works without it.
-
 streamlit run dashboard/app.py
 ```
 
-Or via the command line, no dashboard:
+Command line:
 
 ```bash
-python -m src.ingest.generate_data -n 80              # generate synthetic data -> data/generated/
-python -m src.matching.run_eval -n 80                  # stages 1+2 only
-python -m src.matching.run_eval -n 80 --use-llm         # + stage 3, writes an audit trail JSON
-pytest tests/ -v                                        # 31 tests, no API key required
+python -m src.matching.run_eval -n 80 --seed 3        # all three hops, rules only, free
+pytest tests/                                          # 301 tests, no API key needed
+# Live agent runs cost money: needs ANTHROPIC_API_KEY in .env, and --budget is a hard stop
+python -m src.agent.run_agent_eval --model claude-sonnet-5-5 --seeds 0-3 \
+    --formats abbreviated,ref_column --budget 0.80 --out data/results/my_run.json
 ```
 
 ## Docker + CI
@@ -181,26 +187,29 @@ docker build -t razorpay-recon-agent .
 docker run -p 8501:8501 razorpay-recon-agent
 ```
 
-GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the full test suite on
-every push (no API key needed — the stage 3 tests use a fake Anthropic client), then builds the
-Docker image and starts a real container, polling Streamlit's health endpoint to confirm it
-actually serves traffic before passing.
+GitHub Actions runs the full suite on every push. No API key is needed: agent tests use a scripted
+fake client. CI then builds the Docker image and polls a running container's health endpoint. The
+suite includes adversarial verifier tests and freeze tests. Every guardrail was mutation-checked:
+the bug was injected on purpose to confirm a test catches it. Twice a test didn't, and the test
+was fixed.
 
 ## Project structure
 
 ```
 src/
-  ingest/         synthetic payments + internal ledger generators
-  matching/       3-stage matching engine + evaluation against ground truth
-  exceptions/     exception classifier
-  reporting/      CSV loaders + report builder shared by the dashboard
-dashboard/        Streamlit app
-tests/            31 tests across all of the above
-.github/workflows/  CI
+  ingest/       payments, ledger, settlements, bank statement, held-out bank formats
+  matching/     hop A engine, hop B, hop C rules v1/v2, evaluation against ground truth
+  exceptions/   hop A and hop C classifiers
+  agent/        books + verifier, template baseline, the agent, the live eval runner
+  reporting/    loaders + report builder for the dashboard
+dashboard/      Streamlit app (pages/ holds the three-way page)
+data/results/   recorded live agent runs, with every trace
+tests/          301 tests
+docs/           the upgrade plan, including the predictions made before measuring
 ```
 
 ## Status
 
-All required pieces are built and verified end to end: data generation, 3-stage matching engine,
-exception classifier, LLM-assisted resolution with an audit trail, dashboard, Docker, and CI. See
-[PROGRESS.md](PROGRESS.md) for the full build log and decisions made along the way.
+Three-way reconciliation, the verified agent, and the held-out evaluation are built and measured.
+The obvious next step is more held-out statements (n=8 is small); it's limited only by API credit.
+Full build log with every decision and mistake: [PROGRESS.md](PROGRESS.md).
