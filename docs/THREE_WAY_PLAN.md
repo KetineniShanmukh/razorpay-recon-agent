@@ -175,6 +175,8 @@ A rejected action changes nothing and is logged with the reason.
 
 **M5 order:** (a) actions + verifier + end-state scorer; (b) rules + templates baseline, measured on all 4 formats (free); (c) the agent: read-only tools, manual tool-use loop, fake-client tests; (d) live agent runs only after a cost estimate and the user's OK on spend.
 
+**Agent tuning rule (decided before any live run):** the agent's prompt and tools may be adjusted only from runs on *dev-format seeds 40-49*. Those seeds are never in the reported evaluation, which uses seeds 0-9 (or 0-39) on all four formats. Any change after the first reported held-out run is logged, and the held-out numbers are re-run in full, never patched.
+
 **Job 2: the follow-up work (what an analyst does after matching).** For each exception the classifier raises, the agent proposes an action: a journal entry for a bank charge or interest, a dispute to the gateway for a missing credit (quoting the UTR, amount and date), re-pointing a reversed match to its re-credit, or escalation. **Code verifies every action**: journal entries must balance to the paisa, every cited record must exist, and amounts must match the records. Scored against ground truth: correct action type, verified, and wrong-action rate (the costly one).
 
 **Headline table (M6):** rows = rules v1, rules v2, rules v2 + agent; columns = dev-format accuracy, held-out-format accuracy (per format), wrong-match rate, follow-up actions correct and verified, cost per case.
