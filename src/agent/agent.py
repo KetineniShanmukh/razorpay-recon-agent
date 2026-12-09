@@ -257,8 +257,19 @@ def run_case(client, ws: Workspace, kind: str, item_id: str, hint: str | None = 
             trace["outcome"] = "step_cap"
             trace["summary"] = f"hit the {max_steps}-call cap"
             break
+        # Once the item is recorded or escalated, the case is over: don't pay for a closing-summary call
+        # (it was ~1 in 4.5 calls in the first sweep and changed no decision). The summary comes from the
+        # accepted actions instead. Every tool call of this turn has already run, so related items it
+        # closed in the same turn are kept.
+        accepted = [s for s in trace["steps"][-len(tool_uses):]
+                    if s["tool"] in ACTION_TOOLS and s["result"].get("accepted")]
+        escalated = any(s["tool"] == "escalate" for s in accepted)
+        if accepted and (not _is_open(ws.books, kind, item_id) or escalated):
+            trace["outcome"] = "closed" if not _is_open(ws.books, kind, item_id) else "escalated"
+            trace["summary"] = "; ".join(f"{s['tool']} {json.dumps(s['input'])}" for s in accepted)
+            break
 
-    if trace["outcome"] != "closed" and _is_open(ws.books, kind, item_id):
+    if trace["outcome"] not in ("closed", "escalated") and _is_open(ws.books, kind, item_id):
         ws.books.apply({"type": "escalate", "item": item_id, "reason": f"agent: {trace['outcome']}: {trace['summary'][:200]}"})
     return trace
 

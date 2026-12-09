@@ -436,7 +436,8 @@
      ]
     }
    ],
-   "agent_cost": 0.0868242
+   "agent_cost": 0.0868242,
+   "data": "scrambled"
   },
   {
    "seed": 0,
@@ -1104,7 +1105,8 @@
      ]
     }
    ],
-   "agent_cost": 0.1286626
+   "agent_cost": 0.1286626,
+   "data": "scrambled"
   },
   {
    "seed": 2,
@@ -1904,7 +1906,8 @@
      ]
     }
    ],
-   "agent_cost": 0.1607266
+   "agent_cost": 0.1607266,
+   "data": "scrambled"
   },
   {
    "seed": 6,
@@ -2335,7 +2338,8 @@
      ]
     }
    ],
-   "agent_cost": 0.0732406
+   "agent_cost": 0.0732406,
+   "data": "frozen"
   },
   {
    "seed": 3,
@@ -3813,7 +3817,8 @@
      ]
     }
    ],
-   "agent_cost": 0.2579842
+   "agent_cost": 0.2579842,
+   "data": "scrambled"
   },
   {
    "seed": 4,
@@ -5274,7 +5279,8 @@
      ]
     }
    ],
-   "agent_cost": 0.210254
+   "agent_cost": 0.210254,
+   "data": "frozen"
   },
   {
    "seed": 5,
@@ -6596,7 +6602,8 @@
      ]
     }
    ],
-   "agent_cost": 0.224099
+   "agent_cost": 0.224099,
+   "data": "frozen"
   },
   {
    "seed": 8,
@@ -7103,7 +7110,8 @@
      ]
     }
    ],
-   "agent_cost": 0.0921976
+   "agent_cost": 0.0921976,
+   "data": "frozen"
   },
   {
    "seed": 7,
@@ -8105,7 +8113,8 @@
      ]
     }
    ],
-   "agent_cost": 0.1728654
+   "agent_cost": 0.1728654,
+   "data": "frozen"
   },
   {
    "seed": 9,
@@ -8647,7 +8656,8 @@
      ]
     }
    ],
-   "agent_cost": 0.09440899999999999
+   "agent_cost": 0.09440899999999999,
+   "data": "frozen"
   },
   {
    "seed": 0,
@@ -9066,7 +9076,3985 @@
      ]
     }
    ],
-   "agent_cost": 0.075609
+   "agent_cost": 0.075609,
+   "data": "frozen"
+  },
+  {
+   "seed": 1,
+   "format": "abbreviated",
+   "systems": {
+    "v1": {
+     "correct": 42,
+     "wrong": 0,
+     "open": 8,
+     "total": 50,
+     "mistakes": []
+    },
+    "v2": {
+     "correct": 47,
+     "wrong": 0,
+     "open": 3,
+     "total": 50,
+     "mistakes": []
+    },
+    "v2+templates": {
+     "correct": 50,
+     "wrong": 0,
+     "open": 0,
+     "total": 50,
+     "mistakes": []
+    },
+    "v2+agent": {
+     "correct": 50,
+     "wrong": 0,
+     "open": 0,
+     "total": 50,
+     "mistakes": [],
+     "journal_balanced": true
+    }
+   },
+   "traces": [
+    {
+     "item": "BNK00010",
+     "kind": "bank_row",
+     "steps": [
+      {
+       "tool": "find_payout_combinations",
+       "input": {
+        "target_rupees": 28018.71,
+        "date_from": "2026-09-01",
+        "date_to": "2026-09-13",
+        "max_charge_rupees": 50
+       },
+       "result": {
+        "count": 0,
+        "combinations": [],
+        "truncated": false,
+        "open_payouts_searched": 0
+       },
+       "is_error": false
+      },
+      {
+       "tool": "get_bank_row",
+       "input": {
+        "txn_id": "BNK00010"
+       },
+       "result": {
+        "txn_id": "BNK00010",
+        "date": "2026-09-13",
+        "narration": "NEFT-NORTHWIND SUPPLIES-INV8726",
+        "ref_no": "",
+        "credit": 28018.71,
+        "debit": 0.0,
+        "status": "open"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": 27900,
+        "amount_max": 28100,
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "payouts": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-01",
+        "date_to": "2026-10-15",
+        "amount_min": 28018.71,
+        "amount_max": 28018.71,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 1,
+        "rows": [
+         {
+          "txn_id": "BNK00010",
+          "date": "2026-09-13",
+          "narration": "NEFT-NORTHWIND SUPPLIES-INV8726",
+          "ref_no": "",
+          "credit": 28018.71,
+          "debit": 0.0,
+          "status": "open"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": null,
+        "amount_max": null,
+        "status": "open"
+       },
+       "result": {
+        "count": 0,
+        "payouts": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "book_journal",
+       "input": {
+        "txn_id": "BNK00010",
+        "account": "suspense_receipt"
+       },
+       "result": {
+        "accepted": true,
+        "reason": "applied"
+       },
+       "is_error": false
+      }
+     ],
+     "outcome": "closed",
+     "summary": "book_journal {\"txn_id\": \"BNK00010\", \"account\": \"suspense_receipt\"}",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 216,
+       "cache_read": 0,
+       "cache_write": 2829
+      },
+      {
+       "input": 2,
+       "output": 497,
+       "cache_read": 2829,
+       "cache_write": 405
+      },
+      {
+       "input": 2,
+       "output": 123,
+       "cache_read": 3234,
+       "cache_write": 737
+      }
+     ]
+    },
+    {
+     "item": "BNK00018",
+     "kind": "bank_row",
+     "steps": [
+      {
+       "tool": "get_bank_row",
+       "input": {
+        "txn_id": "BNK00018"
+       },
+       "result": {
+        "txn_id": "BNK00018",
+        "date": "2026-09-24",
+        "narration": "NEFT-NORTHWIND SUPPLIES-INV9009",
+        "ref_no": "",
+        "credit": 23841.33,
+        "debit": 0.0,
+        "status": "open"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "find_payout_combinations",
+       "input": {
+        "target_rupees": 23841.33,
+        "date_from": "2026-09-10",
+        "date_to": "2026-09-24",
+        "max_charge_rupees": 50
+       },
+       "result": {
+        "count": 0,
+        "combinations": [],
+        "truncated": false,
+        "open_payouts_searched": 0
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-20",
+        "date_to": "2026-10-10",
+        "amount_min": 23841.33,
+        "amount_max": 23841.33,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 1,
+        "rows": [
+         {
+          "txn_id": "BNK00018",
+          "date": "2026-09-24",
+          "narration": "NEFT-NORTHWIND SUPPLIES-INV9009",
+          "ref_no": "",
+          "credit": 23841.33,
+          "debit": 0.0,
+          "status": "open"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": 23700,
+        "amount_max": 23900,
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "payouts": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "book_journal",
+       "input": {
+        "txn_id": "BNK00018",
+        "account": "suspense_receipt"
+       },
+       "result": {
+        "accepted": true,
+        "reason": "applied"
+       },
+       "is_error": false
+      }
+     ],
+     "outcome": "closed",
+     "summary": "book_journal {\"txn_id\": \"BNK00018\", \"account\": \"suspense_receipt\"}",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 403,
+       "cache_read": 2594,
+       "cache_write": 235
+      },
+      {
+       "input": 2,
+       "output": 195,
+       "cache_read": 2829,
+       "cache_write": 730
+      },
+      {
+       "input": 2,
+       "output": 82,
+       "cache_read": 3559,
+       "cache_write": 221
+      }
+     ]
+    },
+    {
+     "item": "BNK00019",
+     "kind": "bank_row",
+     "steps": [
+      {
+       "tool": "get_bank_row",
+       "input": {
+        "txn_id": "BNK00019"
+       },
+       "result": {
+        "txn_id": "BNK00019",
+        "date": "2026-09-24",
+        "narration": "NEFT-ACME TRADERS-INV7431",
+        "ref_no": "",
+        "credit": 21789.54,
+        "debit": 0.0,
+        "status": "open"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "find_payout_combinations",
+       "input": {
+        "target_rupees": 21789.54,
+        "date_from": "2026-09-10",
+        "date_to": "2026-09-24",
+        "max_charge_rupees": 50
+       },
+       "result": {
+        "count": 0,
+        "combinations": [],
+        "truncated": false,
+        "open_payouts_searched": 0
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": "2026-09-01",
+        "date_to": "2026-09-30",
+        "amount_min": 21700,
+        "amount_max": 21900,
+        "status": null
+       },
+       "result": {
+        "count": 2,
+        "payouts": [
+         {
+          "settlement_id": "setl_E8H6rnGVZOhycx",
+          "amount_rupees": 21885.25,
+          "settled_on": "2026-09-06",
+          "utr": "936616015194",
+          "status": "matched",
+          "txn_id": "BNK00003"
+         },
+         {
+          "settlement_id": "setl_ERnyQqGLzmQRlY",
+          "amount_rupees": 21815.23,
+          "settled_on": "2026-09-13",
+          "utr": "687473603586",
+          "status": "matched",
+          "txn_id": "BNK00009"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": null,
+        "amount_max": null,
+        "status": "open"
+       },
+       "result": {
+        "count": 0,
+        "payouts": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": 21789.54,
+        "amount_max": 21789.54,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 1,
+        "rows": [
+         {
+          "txn_id": "BNK00019",
+          "date": "2026-09-24",
+          "narration": "NEFT-ACME TRADERS-INV7431",
+          "ref_no": "",
+          "credit": 21789.54,
+          "debit": 0.0,
+          "status": "open"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "book_journal",
+       "input": {
+        "txn_id": "BNK00019",
+        "account": "suspense_receipt"
+       },
+       "result": {
+        "accepted": true,
+        "reason": "applied"
+       },
+       "is_error": false
+      }
+     ],
+     "outcome": "closed",
+     "summary": "book_journal {\"txn_id\": \"BNK00019\", \"account\": \"suspense_receipt\"}",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 370,
+       "cache_read": 2594,
+       "cache_write": 229
+      },
+      {
+       "input": 2,
+       "output": 347,
+       "cache_read": 2823,
+       "cache_write": 773
+      },
+      {
+       "input": 2,
+       "output": 112,
+       "cache_read": 3596,
+       "cache_write": 533
+      }
+     ]
+    }
+   ],
+   "agent_cost": 0.0852676,
+   "data": "scrambled"
+  },
+  {
+   "seed": 0,
+   "format": "abbreviated",
+   "systems": {
+    "v1": {
+     "correct": 28,
+     "wrong": 0,
+     "open": 12,
+     "total": 40,
+     "mistakes": []
+    },
+    "v2": {
+     "correct": 36,
+     "wrong": 0,
+     "open": 4,
+     "total": 40,
+     "mistakes": []
+    },
+    "v2+templates": {
+     "correct": 40,
+     "wrong": 0,
+     "open": 0,
+     "total": 40,
+     "mistakes": []
+    },
+    "v2+agent": {
+     "correct": 40,
+     "wrong": 0,
+     "open": 0,
+     "total": 40,
+     "mistakes": [],
+     "journal_balanced": true
+    }
+   },
+   "traces": [
+    {
+     "item": "BNK00010",
+     "kind": "bank_row",
+     "steps": [
+      {
+       "tool": "get_bank_row",
+       "input": {
+        "txn_id": "BNK00010"
+       },
+       "result": {
+        "txn_id": "BNK00010",
+        "date": "2026-09-22",
+        "narration": "INT.PD:22-09-2026",
+        "ref_no": "",
+        "credit": 684.47,
+        "debit": 0.0,
+        "status": "open"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "find_payout_combinations",
+       "input": {
+        "target_rupees": 684.47,
+        "date_from": "2026-09-10",
+        "date_to": "2026-09-22",
+        "max_charge_rupees": 50
+       },
+       "result": {
+        "count": 0,
+        "combinations": [],
+        "truncated": false,
+        "open_payouts_searched": 0
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": "INT",
+        "status": null
+       },
+       "result": {
+        "count": 1,
+        "rows": [
+         {
+          "txn_id": "BNK00010",
+          "date": "2026-09-22",
+          "narration": "INT.PD:22-09-2026",
+          "ref_no": "",
+          "credit": 684.47,
+          "debit": 0.0,
+          "status": "open"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": 600,
+        "amount_max": 800,
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "payouts": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "book_journal",
+       "input": {
+        "txn_id": "BNK00010",
+        "account": "interest_income"
+       },
+       "result": {
+        "accepted": true,
+        "reason": "applied"
+       },
+       "is_error": false
+      }
+     ],
+     "outcome": "closed",
+     "summary": "book_journal {\"txn_id\": \"BNK00010\", \"account\": \"interest_income\"}",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 403,
+       "cache_read": 0,
+       "cache_write": 2813
+      },
+      {
+       "input": 2,
+       "output": 170,
+       "cache_read": 2813,
+       "cache_write": 704
+      },
+      {
+       "input": 2,
+       "output": 79,
+       "cache_read": 3517,
+       "cache_write": 196
+      }
+     ]
+    },
+    {
+     "item": "BNK00014",
+     "kind": "bank_row",
+     "steps": [
+      {
+       "tool": "get_bank_row",
+       "input": {
+        "txn_id": "BNK00014"
+       },
+       "result": {
+        "txn_id": "BNK00014",
+        "date": "2026-09-25",
+        "narration": "NEFT-NORTHWIND SUPPLIES-INV5872",
+        "ref_no": "",
+        "credit": 2218.75,
+        "debit": 0.0,
+        "status": "open"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "find_payout_combinations",
+       "input": {
+        "target_rupees": 2218.75,
+        "date_from": "2026-09-15",
+        "date_to": "2026-09-25",
+        "max_charge_rupees": 50
+       },
+       "result": {
+        "count": 0,
+        "combinations": [],
+        "truncated": false,
+        "open_payouts_searched": 0
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-25",
+        "date_to": "2026-10-10",
+        "amount_min": 2218.75,
+        "amount_max": 2218.75,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 1,
+        "rows": [
+         {
+          "txn_id": "BNK00014",
+          "date": "2026-09-25",
+          "narration": "NEFT-NORTHWIND SUPPLIES-INV5872",
+          "ref_no": "",
+          "credit": 2218.75,
+          "debit": 0.0,
+          "status": "open"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": 2150,
+        "amount_max": 2280,
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "payouts": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "book_journal",
+       "input": {
+        "txn_id": "BNK00014",
+        "account": "suspense_receipt"
+       },
+       "result": {
+        "accepted": true,
+        "reason": "applied"
+       },
+       "is_error": false
+      }
+     ],
+     "outcome": "closed",
+     "summary": "book_journal {\"txn_id\": \"BNK00014\", \"account\": \"suspense_receipt\"}",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 406,
+       "cache_read": 2594,
+       "cache_write": 235
+      },
+      {
+       "input": 2,
+       "output": 176,
+       "cache_read": 2829,
+       "cache_write": 733
+      },
+      {
+       "input": 2,
+       "output": 82,
+       "cache_read": 3562,
+       "cache_write": 202
+      }
+     ]
+    },
+    {
+     "item": "BNK00015",
+     "kind": "bank_row",
+     "steps": [
+      {
+       "tool": "find_payout_combinations",
+       "input": {
+        "target_rupees": 49909.06,
+        "date_from": "2026-09-17",
+        "date_to": "2026-09-27",
+        "max_charge_rupees": 50
+       },
+       "result": {
+        "count": 0,
+        "combinations": [],
+        "truncated": false,
+        "open_payouts_searched": 1
+       },
+       "is_error": false
+      },
+      {
+       "tool": "get_bank_row",
+       "input": {
+        "txn_id": "BNK00015"
+       },
+       "result": {
+        "txn_id": "BNK00015",
+        "date": "2026-09-27",
+        "narration": "NEFT-ACME TRADERS-INV1397",
+        "ref_no": "",
+        "credit": 49909.06,
+        "debit": 0.0,
+        "status": "open"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": "2026-09-01",
+        "date_to": "2026-10-10",
+        "amount_min": 49800,
+        "amount_max": 50000,
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "payouts": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-20",
+        "date_to": "2026-10-15",
+        "amount_min": 49909.06,
+        "amount_max": 49909.06,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 1,
+        "rows": [
+         {
+          "txn_id": "BNK00015",
+          "date": "2026-09-27",
+          "narration": "NEFT-ACME TRADERS-INV1397",
+          "ref_no": "",
+          "credit": 49909.06,
+          "debit": 0.0,
+          "status": "open"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": "2026-09-01",
+        "date_to": "2026-10-10",
+        "amount_min": null,
+        "amount_max": null,
+        "status": "open"
+       },
+       "result": {
+        "count": 1,
+        "payouts": [
+         {
+          "settlement_id": "setl_sIykkm4En49Bil",
+          "amount_rupees": 29520.01,
+          "settled_on": "2026-09-26",
+          "utr": "030225874453",
+          "status": "open"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "book_journal",
+       "input": {
+        "txn_id": "BNK00015",
+        "account": "suspense_receipt"
+       },
+       "result": {
+        "accepted": true,
+        "reason": "applied"
+       },
+       "is_error": false
+      }
+     ],
+     "outcome": "closed",
+     "summary": "book_journal {\"txn_id\": \"BNK00015\", \"account\": \"suspense_receipt\"}",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 223,
+       "cache_read": 2594,
+       "cache_write": 229
+      },
+      {
+       "input": 2,
+       "output": 513,
+       "cache_read": 2823,
+       "cache_write": 406
+      },
+      {
+       "input": 2,
+       "output": 132,
+       "cache_read": 3229,
+       "cache_write": 816
+      }
+     ]
+    },
+    {
+     "item": "setl_sIykkm4En49Bil",
+     "kind": "payout",
+     "steps": [
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-20",
+        "date_to": "2026-10-15",
+        "amount_min": 29400,
+        "amount_max": 29600,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-20",
+        "date_to": "2026-10-31",
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": "030225874453",
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-24",
+        "date_to": "2026-10-20",
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": null,
+        "status": "open"
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-20",
+        "date_to": "2026-10-31",
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 10,
+        "rows": [
+         {
+          "txn_id": "BNK00010",
+          "date": "2026-09-22",
+          "narration": "INT.PD:22-09-2026",
+          "ref_no": "",
+          "credit": 684.47,
+          "debit": 0.0,
+          "status": "journal",
+          "account": "interest_income"
+         },
+         {
+          "txn_id": "BNK00011",
+          "date": "2026-09-23",
+          "narration": "NEFT-YESBN587284004431-RAZORPAY SOFTWARE",
+          "ref_no": "",
+          "credit": 1395.15,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_CY8Bqn6nKiG7iY"
+          ]
+         },
+         {
+          "txn_id": "BNK00012",
+          "date": "2026-09-24",
+          "narration": "NEFT-YESBN534201829225-RAZORPAY SOFTWARE",
+          "ref_no": "",
+          "credit": 46221.31,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_vt0aU0h5S3rxy9"
+          ]
+         },
+         {
+          "txn_id": "BNK00013",
+          "date": "2026-09-25",
+          "narration": "NEFT-YESBN620914327926-RAZORPAY SOFTWARE",
+          "ref_no": "",
+          "credit": 31580.51,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_lx72YN46ISdTBU"
+          ]
+         },
+         {
+          "txn_id": "BNK00014",
+          "date": "2026-09-25",
+          "narration": "NEFT-NORTHWIND SUPPLIES-INV5872",
+          "ref_no": "",
+          "credit": 2218.75,
+          "debit": 0.0,
+          "status": "journal",
+          "account": "suspense_receipt"
+         },
+         {
+          "txn_id": "BNK00015",
+          "date": "2026-09-27",
+          "narration": "NEFT-ACME TRADERS-INV1397",
+          "ref_no": "",
+          "credit": 49909.06,
+          "debit": 0.0,
+          "status": "journal",
+          "account": "suspense_receipt"
+         },
+         {
+          "txn_id": "BNK00016",
+          "date": "2026-09-28",
+          "narration": "NEFT-YESBN880078450398-RAZORPAY SOFTWARE",
+          "ref_no": "",
+          "credit": 12696.26,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_udr7hFN1nqpyB7"
+          ]
+         },
+         {
+          "txn_id": "BNK00017",
+          "date": "2026-09-30",
+          "narration": "NEFT-BULK-RAZORPAY SOFTWARE PRIVATE LIMI",
+          "ref_no": "",
+          "credit": 44951.84,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_18pgjGQ6SOVCIc",
+           "setl_KynLasC7N2Dop7"
+          ]
+         },
+         {
+          "txn_id": "BNK00018",
+          "date": "2026-10-01",
+          "narration": "NEFT-YESBN941246913291-RAZORPAY SOFTWARE",
+          "ref_no": "",
+          "credit": 21266.9,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_AQmXTFm8tYonVs"
+          ]
+         },
+         {
+          "txn_id": "BNK00019",
+          "date": "2026-10-02",
+          "narration": "NEFT-YESBN333102391923-RAZORPAY SOFTWARE",
+          "ref_no": "",
+          "credit": 11754.22,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_ddy32T95ul6UbP"
+          ]
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "get_payout",
+       "input": {
+        "settlement_id": "setl_18pgjGQ6SOVCIc"
+       },
+       "result": {
+        "settlement_id": "setl_18pgjGQ6SOVCIc",
+        "amount_rupees": 19351.41,
+        "settled_on": "2026-09-29",
+        "utr": "729631266105",
+        "status": "matched",
+        "txn_id": "BNK00017"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "get_payout",
+       "input": {
+        "settlement_id": "setl_KynLasC7N2Dop7"
+       },
+       "result": {
+        "settlement_id": "setl_KynLasC7N2Dop7",
+        "amount_rupees": 25618.13,
+        "settled_on": "2026-09-30",
+        "utr": "730464269203",
+        "status": "matched",
+        "txn_id": "BNK00017"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": "2026-09-15",
+        "date_to": "2026-10-10",
+        "amount_min": null,
+        "amount_max": null,
+        "status": null
+       },
+       "result": {
+        "count": 11,
+        "payouts": [
+         {
+          "settlement_id": "setl_wgZIMMQEaXUFHO",
+          "amount_rupees": 26809.32,
+          "settled_on": "2026-09-15",
+          "utr": "072027279434",
+          "status": "matched",
+          "txn_id": "BNK00008"
+         },
+         {
+          "settlement_id": "setl_QVMNejpUsJadqP",
+          "amount_rupees": 51486.38,
+          "settled_on": "2026-09-16",
+          "utr": "662544181990",
+          "status": "matched",
+          "txn_id": "BNK00009"
+         },
+         {
+          "settlement_id": "setl_CY8Bqn6nKiG7iY",
+          "amount_rupees": 1395.15,
+          "settled_on": "2026-09-23",
+          "utr": "587284004431",
+          "status": "matched",
+          "txn_id": "BNK00011"
+         },
+         {
+          "settlement_id": "setl_vt0aU0h5S3rxy9",
+          "amount_rupees": 46221.31,
+          "settled_on": "2026-09-24",
+          "utr": "534201829225",
+          "status": "matched",
+          "txn_id": "BNK00012"
+         },
+         {
+          "settlement_id": "setl_lx72YN46ISdTBU",
+          "amount_rupees": 31580.51,
+          "settled_on": "2026-09-25",
+          "utr": "620914327926",
+          "status": "matched",
+          "txn_id": "BNK00013"
+         },
+         {
+          "settlement_id": "setl_sIykkm4En49Bil",
+          "amount_rupees": 29520.01,
+          "settled_on": "2026-09-26",
+          "utr": "030225874453",
+          "status": "open"
+         },
+         {
+          "settlement_id": "setl_udr7hFN1nqpyB7",
+          "amount_rupees": 12696.26,
+          "settled_on": "2026-09-28",
+          "utr": "880078450398",
+          "status": "matched",
+          "txn_id": "BNK00016"
+         },
+         {
+          "settlement_id": "setl_18pgjGQ6SOVCIc",
+          "amount_rupees": 19351.41,
+          "settled_on": "2026-09-29",
+          "utr": "729631266105",
+          "status": "matched",
+          "txn_id": "BNK00017"
+         },
+         {
+          "settlement_id": "setl_KynLasC7N2Dop7",
+          "amount_rupees": 25618.13,
+          "settled_on": "2026-09-30",
+          "utr": "730464269203",
+          "status": "matched",
+          "txn_id": "BNK00017"
+         },
+         {
+          "settlement_id": "setl_AQmXTFm8tYonVs",
+          "amount_rupees": 21266.9,
+          "settled_on": "2026-10-01",
+          "utr": "941246913291",
+          "status": "matched",
+          "txn_id": "BNK00018"
+         },
+         {
+          "settlement_id": "setl_ddy32T95ul6UbP",
+          "amount_rupees": 11754.22,
+          "settled_on": "2026-10-02",
+          "utr": "333102391923",
+          "status": "matched",
+          "txn_id": "BNK00019"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": null,
+        "status": "open"
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "raise_dispute",
+       "input": {
+        "settlement_id": "setl_sIykkm4En49Bil"
+       },
+       "result": {
+        "accepted": true,
+        "reason": "applied"
+       },
+       "is_error": false
+      }
+     ],
+     "outcome": "closed",
+     "summary": "raise_dispute {\"settlement_id\": \"setl_sIykkm4En49Bil\"}",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 360,
+       "cache_read": 2594,
+       "cache_write": 212
+      },
+      {
+       "input": 2,
+       "output": 200,
+       "cache_read": 2806,
+       "cache_write": 466
+      },
+      {
+       "input": 2,
+       "output": 214,
+       "cache_read": 3272,
+       "cache_write": 225
+      },
+      {
+       "input": 2,
+       "output": 394,
+       "cache_read": 3497,
+       "cache_write": 1410
+      },
+      {
+       "input": 2,
+       "output": 340,
+       "cache_read": 4907,
+       "cache_write": 1600
+      },
+      {
+       "input": 2,
+       "output": 99,
+       "cache_read": 6507,
+       "cache_write": 365
+      }
+     ]
+    }
+   ],
+   "agent_cost": 0.1385408,
+   "data": "scrambled"
+  },
+  {
+   "seed": 1,
+   "format": "ref_column",
+   "systems": {
+    "v1": {
+     "correct": 24,
+     "wrong": 0,
+     "open": 13,
+     "total": 37,
+     "mistakes": []
+    },
+    "v2": {
+     "correct": 33,
+     "wrong": 0,
+     "open": 4,
+     "total": 37,
+     "mistakes": []
+    },
+    "v2+templates": {
+     "correct": 36,
+     "wrong": 1,
+     "open": 0,
+     "total": 37,
+     "mistakes": [
+      {
+       "item": "BNK00009",
+       "side": "row",
+       "got": {
+        "status": "journal",
+        "account": "suspense_receipt"
+       },
+       "want": {
+        "status": "journal",
+        "account": "interest_income"
+       }
+      }
+     ]
+    },
+    "v2+agent": {
+     "correct": 37,
+     "wrong": 0,
+     "open": 0,
+     "total": 37,
+     "mistakes": [],
+     "journal_balanced": true
+    }
+   },
+   "traces": [
+    {
+     "item": "BNK00004",
+     "kind": "bank_row",
+     "steps": [
+      {
+       "tool": "get_bank_row",
+       "input": {
+        "txn_id": "BNK00004"
+       },
+       "result": {
+        "txn_id": "BNK00004",
+        "date": "2026-09-09",
+        "narration": "NEFT INWARD-KAVERI EXPORTS",
+        "ref_no": "INV1897",
+        "credit": 27919.73,
+        "debit": 0.0,
+        "status": "open"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "find_payout_combinations",
+       "input": {
+        "target_rupees": 27919.73,
+        "date_from": "2026-08-30",
+        "date_to": "2026-09-09",
+        "max_charge_rupees": 50
+       },
+       "result": {
+        "count": 0,
+        "combinations": [],
+        "truncated": false,
+        "open_payouts_searched": 0
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": "2026-08-01",
+        "date_to": "2026-09-30",
+        "amount_min": 27800,
+        "amount_max": 28000,
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "payouts": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": "KAVERI",
+        "status": null
+       },
+       "result": {
+        "count": 1,
+        "rows": [
+         {
+          "txn_id": "BNK00004",
+          "date": "2026-09-09",
+          "narration": "NEFT INWARD-KAVERI EXPORTS",
+          "ref_no": "INV1897",
+          "credit": 27919.73,
+          "debit": 0.0,
+          "status": "open"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "book_journal",
+       "input": {
+        "txn_id": "BNK00004",
+        "account": "suspense_receipt"
+       },
+       "result": {
+        "accepted": true,
+        "reason": "applied"
+       },
+       "is_error": false
+      }
+     ],
+     "outcome": "closed",
+     "summary": "book_journal {\"txn_id\": \"BNK00004\", \"account\": \"suspense_receipt\"}",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 248,
+       "cache_read": 0,
+       "cache_write": 2829
+      },
+      {
+       "input": 2,
+       "output": 354,
+       "cache_read": 2829,
+       "cache_write": 437
+      },
+      {
+       "input": 2,
+       "output": 82,
+       "cache_read": 3266,
+       "cache_write": 546
+      }
+     ]
+    },
+    {
+     "item": "BNK00005",
+     "kind": "bank_row",
+     "steps": [
+      {
+       "tool": "get_bank_row",
+       "input": {
+        "txn_id": "BNK00005"
+       },
+       "result": {
+        "txn_id": "BNK00005",
+        "date": "2026-09-10",
+        "narration": "NEFT INWARD-NORTHWIND SUPPLIES",
+        "ref_no": "INV5520",
+        "credit": 25719.25,
+        "debit": 0.0,
+        "status": "open"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "find_payout_combinations",
+       "input": {
+        "target_rupees": 25719.25,
+        "date_from": "2026-08-31",
+        "date_to": "2026-09-10",
+        "max_charge_rupees": 50
+       },
+       "result": {
+        "count": 0,
+        "combinations": [],
+        "truncated": false,
+        "open_payouts_searched": 0
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": "2026-08-25",
+        "date_to": "2026-09-15",
+        "amount_min": 25000,
+        "amount_max": 26500,
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "payouts": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": "2026-08-01",
+        "date_to": "2026-09-30",
+        "amount_min": null,
+        "amount_max": null,
+        "status": "open"
+       },
+       "result": {
+        "count": 1,
+        "payouts": [
+         {
+          "settlement_id": "setl_KR87MRG0QhMduu",
+          "amount_rupees": 39567.44,
+          "settled_on": "2026-09-23",
+          "utr": "923524277584",
+          "status": "open"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-08-25",
+        "date_to": "2026-09-30",
+        "amount_min": 25719.25,
+        "amount_max": 25719.25,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 1,
+        "rows": [
+         {
+          "txn_id": "BNK00005",
+          "date": "2026-09-10",
+          "narration": "NEFT INWARD-NORTHWIND SUPPLIES",
+          "ref_no": "INV5520",
+          "credit": 25719.25,
+          "debit": 0.0,
+          "status": "open"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "book_journal",
+       "input": {
+        "txn_id": "BNK00005",
+        "account": "suspense_receipt"
+       },
+       "result": {
+        "accepted": true,
+        "reason": "applied"
+       },
+       "is_error": false
+      }
+     ],
+     "outcome": "closed",
+     "summary": "book_journal {\"txn_id\": \"BNK00005\", \"account\": \"suspense_receipt\"}",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 370,
+       "cache_read": 2594,
+       "cache_write": 238
+      },
+      {
+       "input": 2,
+       "output": 370,
+       "cache_read": 2832,
+       "cache_write": 610
+      },
+      {
+       "input": 2,
+       "output": 131,
+       "cache_read": 3442,
+       "cache_write": 635
+      }
+     ]
+    },
+    {
+     "item": "BNK00009",
+     "kind": "bank_row",
+     "steps": [
+      {
+       "tool": "get_bank_row",
+       "input": {
+        "txn_id": "BNK00009"
+       },
+       "result": {
+        "txn_id": "BNK00009",
+        "date": "2026-09-16",
+        "narration": "INTEREST CREDIT",
+        "ref_no": "",
+        "credit": 241.05,
+        "debit": 0.0,
+        "status": "open"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "find_payout_combinations",
+       "input": {
+        "target_rupees": 241.05,
+        "date_from": "2026-09-01",
+        "date_to": "2026-09-16",
+        "max_charge_rupees": 50
+       },
+       "result": {
+        "count": 0,
+        "combinations": [],
+        "truncated": false,
+        "open_payouts_searched": 0
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": "2026-08-15",
+        "date_to": "2026-09-16",
+        "amount_min": 150,
+        "amount_max": 300,
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "payouts": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "book_journal",
+       "input": {
+        "txn_id": "BNK00009",
+        "account": "interest_income"
+       },
+       "result": {
+        "accepted": true,
+        "reason": "applied"
+       },
+       "is_error": false
+      }
+     ],
+     "outcome": "closed",
+     "summary": "book_journal {\"txn_id\": \"BNK00009\", \"account\": \"interest_income\"}",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 234,
+       "cache_read": 2594,
+       "cache_write": 220
+      },
+      {
+       "input": 2,
+       "output": 153,
+       "cache_read": 2814,
+       "cache_write": 408
+      },
+      {
+       "input": 2,
+       "output": 99,
+       "cache_read": 3222,
+       "cache_write": 179
+      }
+     ]
+    },
+    {
+     "item": "setl_KR87MRG0QhMduu",
+     "kind": "payout",
+     "steps": [
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-20",
+        "date_to": "2026-10-10",
+        "amount_min": 39517,
+        "amount_max": 39568,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": "923524277584",
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-20",
+        "date_to": "2026-10-15",
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": null,
+        "status": "open"
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": null,
+        "status": "open"
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-18",
+        "date_to": "2026-10-15",
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 7,
+        "rows": [
+         {
+          "txn_id": "BNK00011",
+          "date": "2026-09-18",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "755893295928",
+          "credit": 82965.9,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_helBrIP4j7a39w"
+          ]
+         },
+         {
+          "txn_id": "BNK00012",
+          "date": "2026-09-19",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "951566479706",
+          "credit": 41181.74,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_jjr5yBreBEuTt8"
+          ]
+         },
+         {
+          "txn_id": "BNK00013",
+          "date": "2026-09-20",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "098952641141",
+          "credit": 29033.67,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_MH6dbSgiYw2XPw"
+          ]
+         },
+         {
+          "txn_id": "BNK00014",
+          "date": "2026-09-21",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "28568218",
+          "credit": 13463.48,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_q852FVkM8X9Msb"
+          ]
+         },
+         {
+          "txn_id": "BNK00015",
+          "date": "2026-09-22",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "865859702810",
+          "credit": 28208.63,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_ViqSPv8s3iC9RU"
+          ]
+         },
+         {
+          "txn_id": "BNK00016",
+          "date": "2026-09-27",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "",
+          "credit": 2047.57,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_Ufyu2ExP7ZXPXI"
+          ]
+         },
+         {
+          "txn_id": "BNK00017",
+          "date": "2026-09-28",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "206086528158",
+          "credit": 17141.38,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_14wkTUldPxGJ2h"
+          ]
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-28",
+        "date_to": null,
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 1,
+        "rows": [
+         {
+          "txn_id": "BNK00017",
+          "date": "2026-09-28",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "206086528158",
+          "credit": 17141.38,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_14wkTUldPxGJ2h"
+          ]
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": 39000,
+        "amount_max": 40000,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": "2026-09-15",
+        "date_to": "2026-09-30",
+        "amount_min": null,
+        "amount_max": null,
+        "status": null
+       },
+       "result": {
+        "count": 9,
+        "payouts": [
+         {
+          "settlement_id": "setl_bvhGJKBwuglEJg",
+          "amount_rupees": 18956.68,
+          "settled_on": "2026-09-16",
+          "utr": "801435657464",
+          "status": "matched",
+          "txn_id": "BNK00008"
+         },
+         {
+          "settlement_id": "setl_helBrIP4j7a39w",
+          "amount_rupees": 82965.9,
+          "settled_on": "2026-09-18",
+          "utr": "755893295928",
+          "status": "matched",
+          "txn_id": "BNK00011"
+         },
+         {
+          "settlement_id": "setl_jjr5yBreBEuTt8",
+          "amount_rupees": 41181.74,
+          "settled_on": "2026-09-19",
+          "utr": "951566479706",
+          "status": "matched",
+          "txn_id": "BNK00012"
+         },
+         {
+          "settlement_id": "setl_MH6dbSgiYw2XPw",
+          "amount_rupees": 29033.67,
+          "settled_on": "2026-09-20",
+          "utr": "098952641141",
+          "status": "matched",
+          "txn_id": "BNK00013"
+         },
+         {
+          "settlement_id": "setl_q852FVkM8X9Msb",
+          "amount_rupees": 13463.48,
+          "settled_on": "2026-09-21",
+          "utr": "285682186067",
+          "status": "matched",
+          "txn_id": "BNK00014"
+         },
+         {
+          "settlement_id": "setl_ViqSPv8s3iC9RU",
+          "amount_rupees": 28208.63,
+          "settled_on": "2026-09-22",
+          "utr": "865859702810",
+          "status": "matched",
+          "txn_id": "BNK00015"
+         },
+         {
+          "settlement_id": "setl_KR87MRG0QhMduu",
+          "amount_rupees": 39567.44,
+          "settled_on": "2026-09-23",
+          "utr": "923524277584",
+          "status": "open"
+         },
+         {
+          "settlement_id": "setl_Ufyu2ExP7ZXPXI",
+          "amount_rupees": 2047.57,
+          "settled_on": "2026-09-27",
+          "utr": "332358232406",
+          "status": "matched",
+          "txn_id": "BNK00016"
+         },
+         {
+          "settlement_id": "setl_14wkTUldPxGJ2h",
+          "amount_rupees": 17141.38,
+          "settled_on": "2026-09-28",
+          "utr": "206086528158",
+          "status": "matched",
+          "txn_id": "BNK00017"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "raise_dispute",
+       "input": {
+        "settlement_id": "setl_KR87MRG0QhMduu"
+       },
+       "result": {
+        "accepted": true,
+        "reason": "applied"
+       },
+       "is_error": false
+      }
+     ],
+     "outcome": "closed",
+     "summary": "raise_dispute {\"settlement_id\": \"setl_KR87MRG0QhMduu\"}",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 367,
+       "cache_read": 2594,
+       "cache_write": 213
+      },
+      {
+       "input": 2,
+       "output": 199,
+       "cache_read": 2807,
+       "cache_write": 473
+      },
+      {
+       "input": 2,
+       "output": 169,
+       "cache_read": 3280,
+       "cache_write": 224
+      },
+      {
+       "input": 2,
+       "output": 224,
+       "cache_read": 3504,
+       "cache_write": 194
+      },
+      {
+       "input": 2,
+       "output": 429,
+       "cache_read": 3698,
+       "cache_write": 1141
+      },
+      {
+       "input": 2,
+       "output": 292,
+       "cache_read": 4839,
+       "cache_write": 660
+      },
+      {
+       "input": 2,
+       "output": 129,
+       "cache_read": 5499,
+       "cache_write": 1078
+      }
+     ]
+    }
+   ],
+   "agent_cost": 0.1375478,
+   "data": "scrambled"
+  },
+  {
+   "seed": 0,
+   "format": "ref_column",
+   "systems": {
+    "v1": {
+     "correct": 33,
+     "wrong": 0,
+     "open": 14,
+     "total": 47,
+     "mistakes": []
+    },
+    "v2": {
+     "correct": 40,
+     "wrong": 0,
+     "open": 7,
+     "total": 47,
+     "mistakes": []
+    },
+    "v2+templates": {
+     "correct": 46,
+     "wrong": 0,
+     "open": 1,
+     "total": 47,
+     "mistakes": []
+    },
+    "v2+agent": {
+     "correct": 46,
+     "wrong": 0,
+     "open": 1,
+     "total": 47,
+     "mistakes": [],
+     "journal_balanced": true
+    }
+   },
+   "traces": [
+    {
+     "item": "BNK00021",
+     "kind": "bank_row",
+     "steps": [
+      {
+       "tool": "get_bank_row",
+       "input": {
+        "txn_id": "BNK00021"
+       },
+       "result": {
+        "txn_id": "BNK00021",
+        "date": "2026-09-27",
+        "narration": "SERVICE CHARGES GST",
+        "ref_no": "",
+        "credit": 0.0,
+        "debit": 5.9,
+        "status": "open"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-01",
+        "date_to": "2026-10-15",
+        "amount_min": 5.9,
+        "amount_max": 5.9,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 1,
+        "rows": [
+         {
+          "txn_id": "BNK00021",
+          "date": "2026-09-27",
+          "narration": "SERVICE CHARGES GST",
+          "ref_no": "",
+          "credit": 0.0,
+          "debit": 5.9,
+          "status": "open"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "book_journal",
+       "input": {
+        "txn_id": "BNK00021",
+        "account": "bank_charges"
+       },
+       "result": {
+        "accepted": true,
+        "reason": "applied"
+       },
+       "is_error": false
+      }
+     ],
+     "outcome": "closed",
+     "summary": "book_journal {\"txn_id\": \"BNK00021\", \"account\": \"bank_charges\"}",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 314,
+       "cache_read": 0,
+       "cache_write": 2815
+      },
+      {
+       "input": 2,
+       "output": 125,
+       "cache_read": 2815,
+       "cache_write": 551
+      }
+     ]
+    },
+    {
+     "item": "BNK00005",
+     "kind": "bank_row",
+     "steps": [
+      {
+       "tool": "get_bank_row",
+       "input": {
+        "txn_id": "BNK00005"
+       },
+       "result": {
+        "txn_id": "BNK00005",
+        "date": "2026-09-07",
+        "narration": "NEFT INWARD-KAVERI EXPORTS",
+        "ref_no": "INV7332",
+        "credit": 47808.33,
+        "debit": 0.0,
+        "status": "open"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "find_payout_combinations",
+       "input": {
+        "target_rupees": 47808.33,
+        "date_from": "2026-08-28",
+        "date_to": "2026-09-07",
+        "max_charge_rupees": 50
+       },
+       "result": {
+        "count": 0,
+        "combinations": [],
+        "truncated": false,
+        "open_payouts_searched": 0
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": 47700,
+        "amount_max": 47900,
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "payouts": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": 47808.33,
+        "amount_max": 47808.33,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 1,
+        "rows": [
+         {
+          "txn_id": "BNK00005",
+          "date": "2026-09-07",
+          "narration": "NEFT INWARD-KAVERI EXPORTS",
+          "ref_no": "INV7332",
+          "credit": 47808.33,
+          "debit": 0.0,
+          "status": "open"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": null,
+        "amount_max": null,
+        "status": "open"
+       },
+       "result": {
+        "count": 3,
+        "payouts": [
+         {
+          "settlement_id": "setl_2bnFVuHZdT3PYG",
+          "amount_rupees": 17047.71,
+          "settled_on": "2026-09-08",
+          "utr": "881158767116",
+          "status": "open"
+         },
+         {
+          "settlement_id": "setl_R9zAwfwuCRxGs7",
+          "amount_rupees": 49846.98,
+          "settled_on": "2026-09-12",
+          "utr": "192802917886",
+          "status": "open"
+         },
+         {
+          "settlement_id": "setl_cNmLuOQMiDE8gn",
+          "amount_rupees": 6625.68,
+          "settled_on": "2026-09-19",
+          "utr": "472479530420",
+          "status": "open"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "book_journal",
+       "input": {
+        "txn_id": "BNK00005",
+        "account": "suspense_receipt"
+       },
+       "result": {
+        "accepted": true,
+        "reason": "applied"
+       },
+       "is_error": false
+      }
+     ],
+     "outcome": "closed",
+     "summary": "book_journal {\"txn_id\": \"BNK00005\", \"account\": \"suspense_receipt\"}",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 223,
+       "cache_read": 2594,
+       "cache_write": 235
+      },
+      {
+       "input": 2,
+       "output": 343,
+       "cache_read": 2829,
+       "cache_write": 412
+      },
+      {
+       "input": 2,
+       "output": 162,
+       "cache_read": 3241,
+       "cache_write": 535
+      },
+      {
+       "input": 2,
+       "output": 143,
+       "cache_read": 3776,
+       "cache_write": 406
+      }
+     ]
+    },
+    {
+     "item": "BNK00010",
+     "kind": "bank_row",
+     "steps": [
+      {
+       "tool": "get_bank_row",
+       "input": {
+        "txn_id": "BNK00010"
+       },
+       "result": {
+        "txn_id": "BNK00010",
+        "date": "2026-09-14",
+        "narration": "NEFT INWARD-NORTHWIND SUPPLIES",
+        "ref_no": "INV1061",
+        "credit": 43851.18,
+        "debit": 0.0,
+        "status": "open"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "find_payout_combinations",
+       "input": {
+        "target_rupees": 43851.18,
+        "date_from": "2026-09-01",
+        "date_to": "2026-09-14",
+        "max_charge_rupees": 50
+       },
+       "result": {
+        "count": 0,
+        "combinations": [],
+        "truncated": false,
+        "open_payouts_searched": 2
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": "2026-08-25",
+        "date_to": "2026-09-20",
+        "amount_min": 43000,
+        "amount_max": 44500,
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "payouts": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-01",
+        "date_to": "2026-09-30",
+        "amount_min": 43851.18,
+        "amount_max": 43851.18,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 1,
+        "rows": [
+         {
+          "txn_id": "BNK00010",
+          "date": "2026-09-14",
+          "narration": "NEFT INWARD-NORTHWIND SUPPLIES",
+          "ref_no": "INV1061",
+          "credit": 43851.18,
+          "debit": 0.0,
+          "status": "open"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "find_payout_combinations",
+       "input": {
+        "target_rupees": 43851.18,
+        "date_from": "2026-08-01",
+        "date_to": "2026-09-30",
+        "max_charge_rupees": 50
+       },
+       "result": {
+        "count": 0,
+        "combinations": [],
+        "truncated": false,
+        "open_payouts_searched": 3
+       },
+       "is_error": false
+      },
+      {
+       "tool": "book_journal",
+       "input": {
+        "txn_id": "BNK00010",
+        "account": "suspense_receipt"
+       },
+       "result": {
+        "accepted": true,
+        "reason": "applied"
+       },
+       "is_error": false
+      }
+     ],
+     "outcome": "closed",
+     "summary": "book_journal {\"txn_id\": \"BNK00010\", \"account\": \"suspense_receipt\"}",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 221,
+       "cache_read": 2594,
+       "cache_write": 238
+      },
+      {
+       "input": 2,
+       "output": 337,
+       "cache_read": 2832,
+       "cache_write": 413
+      },
+      {
+       "input": 2,
+       "output": 168,
+       "cache_read": 3245,
+       "cache_write": 532
+      },
+      {
+       "input": 2,
+       "output": 82,
+       "cache_read": 3777,
+       "cache_write": 207
+      }
+     ]
+    },
+    {
+     "item": "BNK00017",
+     "kind": "bank_row",
+     "steps": [
+      {
+       "tool": "find_payout_combinations",
+       "input": {
+        "target_rupees": 49909.06,
+        "date_from": "2026-09-10",
+        "date_to": "2026-09-23",
+        "max_charge_rupees": 50
+       },
+       "result": {
+        "count": 0,
+        "combinations": [],
+        "truncated": false,
+        "open_payouts_searched": 2
+       },
+       "is_error": false
+      },
+      {
+       "tool": "get_bank_row",
+       "input": {
+        "txn_id": "BNK00017"
+       },
+       "result": {
+        "txn_id": "BNK00017",
+        "date": "2026-09-23",
+        "narration": "NEFT INWARD-ACME TRADERS",
+        "ref_no": "INV1397",
+        "credit": 49909.06,
+        "debit": 0.0,
+        "status": "open"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-01",
+        "date_to": "2026-10-31",
+        "amount_min": 49800,
+        "amount_max": 50000,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 1,
+        "rows": [
+         {
+          "txn_id": "BNK00017",
+          "date": "2026-09-23",
+          "narration": "NEFT INWARD-ACME TRADERS",
+          "ref_no": "INV1397",
+          "credit": 49909.06,
+          "debit": 0.0,
+          "status": "open"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": "2026-08-15",
+        "date_to": "2026-09-30",
+        "amount_min": 49800,
+        "amount_max": 50000,
+        "status": null
+       },
+       "result": {
+        "count": 1,
+        "payouts": [
+         {
+          "settlement_id": "setl_R9zAwfwuCRxGs7",
+          "amount_rupees": 49846.98,
+          "settled_on": "2026-09-12",
+          "utr": "192802917886",
+          "status": "open"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "find_payout_combinations",
+       "input": {
+        "target_rupees": 49909.06,
+        "date_from": "2026-07-01",
+        "date_to": "2026-09-30",
+        "max_charge_rupees": 50
+       },
+       "result": {
+        "count": 0,
+        "combinations": [],
+        "truncated": false,
+        "open_payouts_searched": 3
+       },
+       "is_error": false
+      },
+      {
+       "tool": "book_journal",
+       "input": {
+        "txn_id": "BNK00017",
+        "account": "suspense_receipt"
+       },
+       "result": {
+        "accepted": true,
+        "reason": "applied"
+       },
+       "is_error": false
+      }
+     ],
+     "outcome": "closed",
+     "summary": "book_journal {\"txn_id\": \"BNK00017\", \"account\": \"suspense_receipt\"}",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 218,
+       "cache_read": 2594,
+       "cache_write": 232
+      },
+      {
+       "input": 2,
+       "output": 359,
+       "cache_read": 2826,
+       "cache_write": 404
+      },
+      {
+       "input": 2,
+       "output": 243,
+       "cache_read": 3230,
+       "cache_write": 620
+      },
+      {
+       "input": 2,
+       "output": 117,
+       "cache_read": 3850,
+       "cache_write": 282
+      }
+     ]
+    },
+    {
+     "item": "setl_2bnFVuHZdT3PYG",
+     "kind": "payout",
+     "steps": [
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-06",
+        "date_to": "2026-09-20",
+        "amount_min": 16990,
+        "amount_max": 17050,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 1,
+        "rows": [
+         {
+          "txn_id": "BNK00014",
+          "date": "2026-09-18",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "488272648092",
+          "credit": 17041.79,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_xBdbGpqCe53fGU"
+          ]
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": "881158767116",
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-06",
+        "date_to": "2026-09-25",
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": null,
+        "status": "open"
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "get_payout",
+       "input": {
+        "settlement_id": "setl_xBdbGpqCe53fGU"
+       },
+       "result": {
+        "settlement_id": "setl_xBdbGpqCe53fGU",
+        "amount_rupees": 17041.79,
+        "settled_on": "2026-09-18",
+        "utr": "488272648092",
+        "status": "matched",
+        "txn_id": "BNK00014"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": null,
+        "status": "open"
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-01",
+        "date_to": "2026-09-30",
+        "amount_min": 17000,
+        "amount_max": 17100,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 1,
+        "rows": [
+         {
+          "txn_id": "BNK00014",
+          "date": "2026-09-18",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "488272648092",
+          "credit": 17041.79,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_xBdbGpqCe53fGU"
+          ]
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-08",
+        "date_to": "2026-09-25",
+        "amount_min": 17000,
+        "amount_max": null,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 11,
+        "rows": [
+         {
+          "txn_id": "BNK00006",
+          "date": "2026-09-09",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "039612585258",
+          "credit": 21428.12,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_hdQGDW2dlcgCb3"
+          ]
+         },
+         {
+          "txn_id": "BNK00007",
+          "date": "2026-09-11",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "963214708162",
+          "credit": 46939.6,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_553mBzytPAnshW"
+          ]
+         },
+         {
+          "txn_id": "BNK00008",
+          "date": "2026-09-13",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "622109496079",
+          "credit": 53523.0,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_6zHFEurXl3qbfq"
+          ]
+         },
+         {
+          "txn_id": "BNK00009",
+          "date": "2026-09-14",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "",
+          "credit": 67350.56,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_8ql5MGmBPqX9cb"
+          ]
+         },
+         {
+          "txn_id": "BNK00010",
+          "date": "2026-09-14",
+          "narration": "NEFT INWARD-NORTHWIND SUPPLIES",
+          "ref_no": "INV1061",
+          "credit": 43851.18,
+          "debit": 0.0,
+          "status": "journal",
+          "account": "suspense_receipt"
+         },
+         {
+          "txn_id": "BNK00011",
+          "date": "2026-09-15",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "",
+          "credit": 22836.99,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_nom2Ti98ZaM2Ad"
+          ]
+         },
+         {
+          "txn_id": "BNK00013",
+          "date": "2026-09-17",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "580677960069",
+          "credit": 57446.99,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_VSErMiZSFARF4U"
+          ]
+         },
+         {
+          "txn_id": "BNK00014",
+          "date": "2026-09-18",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "488272648092",
+          "credit": 17041.79,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_xBdbGpqCe53fGU"
+          ]
+         },
+         {
+          "txn_id": "BNK00015",
+          "date": "2026-09-20",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "134831964743",
+          "credit": 22463.33,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_F99x45efUqwLNr"
+          ]
+         },
+         {
+          "txn_id": "BNK00016",
+          "date": "2026-09-23",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "",
+          "credit": 78038.98,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_huuuy6maTpey1e",
+           "setl_WAbVy2Ime5zMi1"
+          ]
+         },
+         {
+          "txn_id": "BNK00017",
+          "date": "2026-09-23",
+          "narration": "NEFT INWARD-ACME TRADERS",
+          "ref_no": "INV1397",
+          "credit": 49909.06,
+          "debit": 0.0,
+          "status": "journal",
+          "account": "suspense_receipt"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "raise_dispute",
+       "input": {
+        "settlement_id": "setl_2bnFVuHZdT3PYG"
+       },
+       "result": {
+        "accepted": true,
+        "reason": "applied"
+       },
+       "is_error": false
+      }
+     ],
+     "outcome": "closed",
+     "summary": "raise_dispute {\"settlement_id\": \"setl_2bnFVuHZdT3PYG\"}",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 365,
+       "cache_read": 2594,
+       "cache_write": 215
+      },
+      {
+       "input": 2,
+       "output": 271,
+       "cache_read": 2809,
+       "cache_write": 598
+      },
+      {
+       "input": 2,
+       "output": 401,
+       "cache_read": 3407,
+       "cache_write": 437
+      },
+      {
+       "input": 2,
+       "output": 304,
+       "cache_read": 3844,
+       "cache_write": 632
+      },
+      {
+       "input": 2,
+       "output": 112,
+       "cache_read": 4476,
+       "cache_write": 1689
+      }
+     ]
+    },
+    {
+     "item": "setl_R9zAwfwuCRxGs7",
+     "kind": "payout",
+     "steps": [
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-10",
+        "date_to": "2026-09-25",
+        "amount_min": 49700,
+        "amount_max": 49900,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-01",
+        "date_to": "2026-10-15",
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": "192802917886",
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-10",
+        "date_to": "2026-09-30",
+        "amount_min": 49700,
+        "amount_max": 200000,
+        "text_contains": null,
+        "status": "open"
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-05",
+        "date_to": "2026-10-10",
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 22,
+        "rows": [
+         {
+          "txn_id": "BNK00002",
+          "date": "2026-09-05",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "771248147974",
+          "credit": 408.95,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_4VsNf0G4wnHFNM"
+          ]
+         },
+         {
+          "txn_id": "BNK00003",
+          "date": "2026-09-06",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "",
+          "credit": 23018.71,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_mLvYSv8egDuD9L"
+          ]
+         },
+         {
+          "txn_id": "BNK00004",
+          "date": "2026-09-07",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "491507717191",
+          "credit": 24165.96,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_f6SCUfj9bKCOLK"
+          ]
+         },
+         {
+          "txn_id": "BNK00005",
+          "date": "2026-09-07",
+          "narration": "NEFT INWARD-KAVERI EXPORTS",
+          "ref_no": "INV7332",
+          "credit": 47808.33,
+          "debit": 0.0,
+          "status": "journal",
+          "account": "suspense_receipt"
+         },
+         {
+          "txn_id": "BNK00006",
+          "date": "2026-09-09",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "039612585258",
+          "credit": 21428.12,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_hdQGDW2dlcgCb3"
+          ]
+         },
+         {
+          "txn_id": "BNK00007",
+          "date": "2026-09-11",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "963214708162",
+          "credit": 46939.6,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_553mBzytPAnshW"
+          ]
+         },
+         {
+          "txn_id": "BNK00008",
+          "date": "2026-09-13",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "622109496079",
+          "credit": 53523.0,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_6zHFEurXl3qbfq"
+          ]
+         },
+         {
+          "txn_id": "BNK00009",
+          "date": "2026-09-14",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "",
+          "credit": 67350.56,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_8ql5MGmBPqX9cb"
+          ]
+         },
+         {
+          "txn_id": "BNK00010",
+          "date": "2026-09-14",
+          "narration": "NEFT INWARD-NORTHWIND SUPPLIES",
+          "ref_no": "INV1061",
+          "credit": 43851.18,
+          "debit": 0.0,
+          "status": "journal",
+          "account": "suspense_receipt"
+         },
+         {
+          "txn_id": "BNK00011",
+          "date": "2026-09-15",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "",
+          "credit": 22836.99,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_nom2Ti98ZaM2Ad"
+          ]
+         },
+         {
+          "txn_id": "BNK00012",
+          "date": "2026-09-16",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "153260981875",
+          "credit": 13998.63,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_9uc2nlufrOpWfY"
+          ]
+         },
+         {
+          "txn_id": "BNK00013",
+          "date": "2026-09-17",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "580677960069",
+          "credit": 57446.99,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_VSErMiZSFARF4U"
+          ]
+         },
+         {
+          "txn_id": "BNK00014",
+          "date": "2026-09-18",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "488272648092",
+          "credit": 17041.79,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_xBdbGpqCe53fGU"
+          ]
+         },
+         {
+          "txn_id": "BNK00015",
+          "date": "2026-09-20",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "134831964743",
+          "credit": 22463.33,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_F99x45efUqwLNr"
+          ]
+         },
+         {
+          "txn_id": "BNK00016",
+          "date": "2026-09-23",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "",
+          "credit": 78038.98,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_huuuy6maTpey1e",
+           "setl_WAbVy2Ime5zMi1"
+          ]
+         },
+         {
+          "txn_id": "BNK00017",
+          "date": "2026-09-23",
+          "narration": "NEFT INWARD-ACME TRADERS",
+          "ref_no": "INV1397",
+          "credit": 49909.06,
+          "debit": 0.0,
+          "status": "journal",
+          "account": "suspense_receipt"
+         },
+         {
+          "txn_id": "BNK00018",
+          "date": "2026-09-25",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "533820837227",
+          "credit": 7051.65,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_PhNeFYICuVAHpk"
+          ]
+         },
+         {
+          "txn_id": "BNK00019",
+          "date": "2026-09-26",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "914789409954",
+          "credit": 13531.44,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_EJwQGW0f3xOAtY"
+          ]
+         },
+         {
+          "txn_id": "BNK00020",
+          "date": "2026-09-27",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "507965470391",
+          "credit": 22668.02,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_BWnj8gZR03fWah"
+          ]
+         },
+         {
+          "txn_id": "BNK00021",
+          "date": "2026-09-27",
+          "narration": "SERVICE CHARGES GST",
+          "ref_no": "",
+          "credit": 0.0,
+          "debit": 5.9,
+          "status": "journal",
+          "account": "bank_charges"
+         },
+         {
+          "txn_id": "BNK00022",
+          "date": "2026-09-29",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "018602434673",
+          "credit": 23107.68,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_qXaH9rt0pGHbzO"
+          ]
+         },
+         {
+          "txn_id": "BNK00023",
+          "date": "2026-10-02",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "",
+          "credit": 50139.42,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_yas0eEmVmCq3gM",
+           "setl_lBStheklOGCtS0"
+          ]
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_payouts",
+       "input": {
+        "date_from": "2026-09-01",
+        "date_to": "2026-10-10",
+        "amount_min": null,
+        "amount_max": null,
+        "status": null
+       },
+       "result": {
+        "count": 24,
+        "payouts": [
+         {
+          "settlement_id": "setl_JH6MemxN7LDhE8",
+          "amount_rupees": 27430.04,
+          "settled_on": "2026-09-04",
+          "utr": "431774652936",
+          "status": "matched",
+          "txn_id": "BNK00001"
+         },
+         {
+          "settlement_id": "setl_4VsNf0G4wnHFNM",
+          "amount_rupees": 408.95,
+          "settled_on": "2026-09-05",
+          "utr": "771248147974",
+          "status": "matched",
+          "txn_id": "BNK00002"
+         },
+         {
+          "settlement_id": "setl_mLvYSv8egDuD9L",
+          "amount_rupees": 23018.71,
+          "settled_on": "2026-09-06",
+          "utr": "093681371846",
+          "status": "matched",
+          "txn_id": "BNK00003"
+         },
+         {
+          "settlement_id": "setl_f6SCUfj9bKCOLK",
+          "amount_rupees": 24165.96,
+          "settled_on": "2026-09-07",
+          "utr": "491507717191",
+          "status": "matched",
+          "txn_id": "BNK00004"
+         },
+         {
+          "settlement_id": "setl_2bnFVuHZdT3PYG",
+          "amount_rupees": 17047.71,
+          "settled_on": "2026-09-08",
+          "utr": "881158767116",
+          "status": "disputed"
+         },
+         {
+          "settlement_id": "setl_hdQGDW2dlcgCb3",
+          "amount_rupees": 21428.12,
+          "settled_on": "2026-09-09",
+          "utr": "039612585258",
+          "status": "matched",
+          "txn_id": "BNK00006"
+         },
+         {
+          "settlement_id": "setl_553mBzytPAnshW",
+          "amount_rupees": 46939.6,
+          "settled_on": "2026-09-11",
+          "utr": "963214708162",
+          "status": "matched",
+          "txn_id": "BNK00007"
+         },
+         {
+          "settlement_id": "setl_R9zAwfwuCRxGs7",
+          "amount_rupees": 49846.98,
+          "settled_on": "2026-09-12",
+          "utr": "192802917886",
+          "status": "open"
+         },
+         {
+          "settlement_id": "setl_6zHFEurXl3qbfq",
+          "amount_rupees": 53523.0,
+          "settled_on": "2026-09-13",
+          "utr": "622109496079",
+          "status": "matched",
+          "txn_id": "BNK00008"
+         },
+         {
+          "settlement_id": "setl_8ql5MGmBPqX9cb",
+          "amount_rupees": 67350.56,
+          "settled_on": "2026-09-14",
+          "utr": "595246665893",
+          "status": "matched",
+          "txn_id": "BNK00009"
+         },
+         {
+          "settlement_id": "setl_nom2Ti98ZaM2Ad",
+          "amount_rupees": 22860.59,
+          "settled_on": "2026-09-15",
+          "utr": "635956012033",
+          "status": "matched",
+          "txn_id": "BNK00011"
+         },
+         {
+          "settlement_id": "setl_9uc2nlufrOpWfY",
+          "amount_rupees": 13998.63,
+          "settled_on": "2026-09-16",
+          "utr": "153260981875",
+          "status": "matched",
+          "txn_id": "BNK00012"
+         },
+         {
+          "settlement_id": "setl_VSErMiZSFARF4U",
+          "amount_rupees": 57446.99,
+          "settled_on": "2026-09-17",
+          "utr": "580677960069",
+          "status": "matched",
+          "txn_id": "BNK00013"
+         },
+         {
+          "settlement_id": "setl_xBdbGpqCe53fGU",
+          "amount_rupees": 17041.79,
+          "settled_on": "2026-09-18",
+          "utr": "488272648092",
+          "status": "matched",
+          "txn_id": "BNK00014"
+         },
+         {
+          "settlement_id": "setl_cNmLuOQMiDE8gn",
+          "amount_rupees": 6625.68,
+          "settled_on": "2026-09-19",
+          "utr": "472479530420",
+          "status": "open"
+         },
+         {
+          "settlement_id": "setl_F99x45efUqwLNr",
+          "amount_rupees": 22463.33,
+          "settled_on": "2026-09-20",
+          "utr": "134831964743",
+          "status": "matched",
+          "txn_id": "BNK00015"
+         },
+         {
+          "settlement_id": "setl_huuuy6maTpey1e",
+          "amount_rupees": 7856.39,
+          "settled_on": "2026-09-22",
+          "utr": "978206619437",
+          "status": "matched",
+          "txn_id": "BNK00016"
+         },
+         {
+          "settlement_id": "setl_WAbVy2Ime5zMi1",
+          "amount_rupees": 70200.29,
+          "settled_on": "2026-09-23",
+          "utr": "495142276424",
+          "status": "matched",
+          "txn_id": "BNK00016"
+         },
+         {
+          "settlement_id": "setl_PhNeFYICuVAHpk",
+          "amount_rupees": 7051.65,
+          "settled_on": "2026-09-25",
+          "utr": "533820837227",
+          "status": "matched",
+          "txn_id": "BNK00018"
+         },
+         {
+          "settlement_id": "setl_EJwQGW0f3xOAtY",
+          "amount_rupees": 13531.44,
+          "settled_on": "2026-09-26",
+          "utr": "914789409954",
+          "status": "matched",
+          "txn_id": "BNK00019"
+         },
+         {
+          "settlement_id": "setl_BWnj8gZR03fWah",
+          "amount_rupees": 22668.02,
+          "settled_on": "2026-09-27",
+          "utr": "507965470391",
+          "status": "matched",
+          "txn_id": "BNK00020"
+         },
+         {
+          "settlement_id": "setl_qXaH9rt0pGHbzO",
+          "amount_rupees": 23107.68,
+          "settled_on": "2026-09-29",
+          "utr": "018602434673",
+          "status": "matched",
+          "txn_id": "BNK00022"
+         },
+         {
+          "settlement_id": "setl_yas0eEmVmCq3gM",
+          "amount_rupees": 39790.2,
+          "settled_on": "2026-09-30",
+          "utr": "684905900547",
+          "status": "matched",
+          "txn_id": "BNK00023"
+         },
+         {
+          "settlement_id": "setl_lBStheklOGCtS0",
+          "amount_rupees": 10349.22,
+          "settled_on": "2026-10-02",
+          "utr": "941004857373",
+          "status": "matched",
+          "txn_id": "BNK00023"
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-10-02",
+        "date_to": "2026-12-31",
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 1,
+        "rows": [
+         {
+          "txn_id": "BNK00023",
+          "date": "2026-10-02",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "",
+          "credit": 50139.42,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_yas0eEmVmCq3gM",
+           "setl_lBStheklOGCtS0"
+          ]
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "raise_dispute",
+       "input": {
+        "settlement_id": "setl_R9zAwfwuCRxGs7"
+       },
+       "result": {
+        "accepted": true,
+        "reason": "applied"
+       },
+       "is_error": false
+      }
+     ],
+     "outcome": "closed",
+     "summary": "raise_dispute {\"settlement_id\": \"setl_R9zAwfwuCRxGs7\"}",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 370,
+       "cache_read": 2594,
+       "cache_write": 215
+      },
+      {
+       "input": 2,
+       "output": 236,
+       "cache_read": 2809,
+       "cache_write": 476
+      },
+      {
+       "input": 2,
+       "output": 179,
+       "cache_read": 3285,
+       "cache_write": 261
+      },
+      {
+       "input": 2,
+       "output": 261,
+       "cache_read": 3546,
+       "cache_write": 2917
+      },
+      {
+       "input": 2,
+       "output": 247,
+       "cache_read": 6463,
+       "cache_write": 2310
+      },
+      {
+       "input": 2,
+       "output": 174,
+       "cache_read": 8773,
+       "cache_write": 411
+      }
+     ]
+    },
+    {
+     "item": "setl_cNmLuOQMiDE8gn",
+     "kind": "payout",
+     "steps": [
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-17",
+        "date_to": "2026-10-05",
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": "472479530420",
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-17",
+        "date_to": "2026-10-05",
+        "amount_min": 6575,
+        "amount_max": 6626,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-17",
+        "date_to": "2026-10-10",
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": null,
+        "status": "open"
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": null,
+        "status": "open"
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": null,
+        "date_to": null,
+        "amount_min": 6575,
+        "amount_max": 6626,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 0,
+        "rows": [],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "search_bank_rows",
+       "input": {
+        "date_from": "2026-09-15",
+        "date_to": null,
+        "amount_min": null,
+        "amount_max": null,
+        "text_contains": null,
+        "status": null
+       },
+       "result": {
+        "count": 13,
+        "rows": [
+         {
+          "txn_id": "BNK00011",
+          "date": "2026-09-15",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "",
+          "credit": 22836.99,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_nom2Ti98ZaM2Ad"
+          ]
+         },
+         {
+          "txn_id": "BNK00012",
+          "date": "2026-09-16",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "153260981875",
+          "credit": 13998.63,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_9uc2nlufrOpWfY"
+          ]
+         },
+         {
+          "txn_id": "BNK00013",
+          "date": "2026-09-17",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "580677960069",
+          "credit": 57446.99,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_VSErMiZSFARF4U"
+          ]
+         },
+         {
+          "txn_id": "BNK00014",
+          "date": "2026-09-18",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "488272648092",
+          "credit": 17041.79,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_xBdbGpqCe53fGU"
+          ]
+         },
+         {
+          "txn_id": "BNK00015",
+          "date": "2026-09-20",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "134831964743",
+          "credit": 22463.33,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_F99x45efUqwLNr"
+          ]
+         },
+         {
+          "txn_id": "BNK00016",
+          "date": "2026-09-23",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "",
+          "credit": 78038.98,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_huuuy6maTpey1e",
+           "setl_WAbVy2Ime5zMi1"
+          ]
+         },
+         {
+          "txn_id": "BNK00017",
+          "date": "2026-09-23",
+          "narration": "NEFT INWARD-ACME TRADERS",
+          "ref_no": "INV1397",
+          "credit": 49909.06,
+          "debit": 0.0,
+          "status": "journal",
+          "account": "suspense_receipt"
+         },
+         {
+          "txn_id": "BNK00018",
+          "date": "2026-09-25",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "533820837227",
+          "credit": 7051.65,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_PhNeFYICuVAHpk"
+          ]
+         },
+         {
+          "txn_id": "BNK00019",
+          "date": "2026-09-26",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "914789409954",
+          "credit": 13531.44,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_EJwQGW0f3xOAtY"
+          ]
+         },
+         {
+          "txn_id": "BNK00020",
+          "date": "2026-09-27",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "507965470391",
+          "credit": 22668.02,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_BWnj8gZR03fWah"
+          ]
+         },
+         {
+          "txn_id": "BNK00021",
+          "date": "2026-09-27",
+          "narration": "SERVICE CHARGES GST",
+          "ref_no": "",
+          "credit": 0.0,
+          "debit": 5.9,
+          "status": "journal",
+          "account": "bank_charges"
+         },
+         {
+          "txn_id": "BNK00022",
+          "date": "2026-09-29",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "018602434673",
+          "credit": 23107.68,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_qXaH9rt0pGHbzO"
+          ]
+         },
+         {
+          "txn_id": "BNK00023",
+          "date": "2026-10-02",
+          "narration": "NEFT INWARD-RAZORPAY SOFTWARE PVT LTD",
+          "ref_no": "",
+          "credit": 50139.42,
+          "debit": 0.0,
+          "status": "matched",
+          "settlement_ids": [
+           "setl_yas0eEmVmCq3gM",
+           "setl_lBStheklOGCtS0"
+          ]
+         }
+        ],
+        "truncated": false
+       },
+       "is_error": false
+      },
+      {
+       "tool": "get_payout",
+       "input": {
+        "settlement_id": "setl_huuuy6maTpey1e"
+       },
+       "result": {
+        "settlement_id": "setl_huuuy6maTpey1e",
+        "amount_rupees": 7856.39,
+        "settled_on": "2026-09-22",
+        "utr": "978206619437",
+        "status": "matched",
+        "txn_id": "BNK00016"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "get_payout",
+       "input": {
+        "settlement_id": "setl_WAbVy2Ime5zMi1"
+       },
+       "result": {
+        "settlement_id": "setl_WAbVy2Ime5zMi1",
+        "amount_rupees": 70200.29,
+        "settled_on": "2026-09-23",
+        "utr": "495142276424",
+        "status": "matched",
+        "txn_id": "BNK00016"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "get_payout",
+       "input": {
+        "settlement_id": "setl_yas0eEmVmCq3gM"
+       },
+       "result": {
+        "settlement_id": "setl_yas0eEmVmCq3gM",
+        "amount_rupees": 39790.2,
+        "settled_on": "2026-09-30",
+        "utr": "684905900547",
+        "status": "matched",
+        "txn_id": "BNK00023"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "get_payout",
+       "input": {
+        "settlement_id": "setl_lBStheklOGCtS0"
+       },
+       "result": {
+        "settlement_id": "setl_lBStheklOGCtS0",
+        "amount_rupees": 10349.22,
+        "settled_on": "2026-10-02",
+        "utr": "941004857373",
+        "status": "matched",
+        "txn_id": "BNK00023"
+       },
+       "is_error": false
+      },
+      {
+       "tool": "raise_dispute",
+       "input": {
+        "settlement_id": "setl_cNmLuOQMiDE8gn"
+       },
+       "result": {
+        "error": "step cap of 10 reached; this case is being escalated"
+       },
+       "is_error": true
+      }
+     ],
+     "outcome": "step_cap",
+     "summary": "hit the 10-call cap",
+     "served_by": [
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5",
+      "claude-opus-5-5"
+     ],
+     "usage": [
+      {
+       "input": 4,
+       "output": 377,
+       "cache_read": 2594,
+       "cache_write": 215
+      },
+      {
+       "input": 2,
+       "output": 197,
+       "cache_read": 2809,
+       "cache_write": 483
+      },
+      {
+       "input": 2,
+       "output": 404,
+       "cache_read": 3292,
+       "cache_write": 222
+      },
+      {
+       "input": 2,
+       "output": 226,
+       "cache_read": 3514,
+       "cache_write": 508
+      },
+      {
+       "input": 2,
+       "output": 320,
+       "cache_read": 4022,
+       "cache_write": 1867
+      },
+      {
+       "input": 2,
+       "output": 204,
+       "cache_read": 5889,
+       "cache_write": 767
+      }
+     ]
+    }
+   ],
+   "agent_cost": 0.2862736,
+   "data": "scrambled"
   }
  ],
  "summary": {
@@ -9122,21 +13110,74 @@
      "open": 0,
      "total": 51
     }
+   },
+   "abbreviated": {
+    "v1": {
+     "correct": 70,
+     "wrong": 0,
+     "open": 20,
+     "total": 90
+    },
+    "v2": {
+     "correct": 83,
+     "wrong": 0,
+     "open": 7,
+     "total": 90
+    },
+    "v2+templates": {
+     "correct": 90,
+     "wrong": 0,
+     "open": 0,
+     "total": 90
+    },
+    "v2+agent": {
+     "correct": 90,
+     "wrong": 0,
+     "open": 0,
+     "total": 90
+    }
+   },
+   "ref_column": {
+    "v1": {
+     "correct": 57,
+     "wrong": 0,
+     "open": 27,
+     "total": 84
+    },
+    "v2": {
+     "correct": 73,
+     "wrong": 0,
+     "open": 11,
+     "total": 84
+    },
+    "v2+templates": {
+     "correct": 82,
+     "wrong": 1,
+     "open": 1,
+     "total": 84
+    },
+    "v2+agent": {
+     "correct": 83,
+     "wrong": 0,
+     "open": 1,
+     "total": 84
+    }
    }
   },
   "agent": {
-   "cases": 51,
-   "cost": 1.577,
-   "api_calls": 215,
-   "tool_calls": 264,
+   "cases": 69,
+   "cost": 2.225,
+   "api_calls": 286,
+   "tool_calls": 377,
    "verifier_rejections": 0,
    "outcomes": {
-    "closed": 50,
-    "step_cap": 1
+    "closed": 67,
+    "step_cap": 2
    },
    "served_by": [
     "claude-opus-5-5"
    ]
   }
- }
+ },
+ "caveat": "Jobs marked data=scrambled were generated while 4 threads raced on generate_payments' global random state (fixed afterwards with a generation lock). Within such a job all four systems were scored on the same statement against that statement's own ground truth, so the comparison is valid - but the statement is not the frozen benchmark for that seed and cannot be reproduced. data=frozen jobs were verified by recomputing the rule systems on the frozen data (identical scores). The first 11 jobs used the older agent loop with a closing-summary call; the 4 held-out jobs used the loop without it."
 }

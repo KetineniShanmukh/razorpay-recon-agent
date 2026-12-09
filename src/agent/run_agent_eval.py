@@ -55,19 +55,31 @@ class BudgetExceeded(RuntimeError):
     pass
 
 
+# generate_payments seeds Python's global `random` and Faker's class-level seed. Two threads generating at
+# once interleave their draws and silently produce data that is NOT the frozen benchmark (found 2026-12-09:
+# the first live sweep ran 4 workers without this lock). Generation is cheap, so it is serialised; only the
+# agent's API calls run in parallel.
+_GENERATE_LOCK = threading.Lock()
+
+
+def build_job_data(seed: int) -> dict:
+    from src.ingest.razorpay_style_generator import generate_payments
+    from src.ingest.settlement_chain import build_settlement_chain
+    with _GENERATE_LOCK:
+        return build_settlement_chain(generate_payments(n=80, seed=seed), seed=seed)
+
+
 def run_job(client, seed: int, fmt: str) -> dict:
     from src.agent.agent import run_agent
     from src.agent.books import Books
     from src.agent.rules_followup import propose_actions
     from src.exceptions.hop_c_classifier import classify_hop_c
     from src.ingest.bank_formats import render_statement
-    from src.ingest.razorpay_style_generator import generate_payments
-    from src.ingest.settlement_chain import build_settlement_chain
     from src.matching.evaluate import evaluate_end_state
     from src.matching.hop_c import reconcile_hop_c
     from src.matching.hop_c_v2 import reconcile_hop_c_v2
 
-    chain = build_settlement_chain(generate_payments(n=80, seed=seed), seed=seed)
+    chain = build_job_data(seed)
     truth, dev = chain["ground_truth"], chain["bank_statement"]
     bank = render_statement(dev, fmt)
     out_v1 = reconcile_hop_c(chain["settlements"], bank)

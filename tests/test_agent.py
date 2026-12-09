@@ -68,11 +68,10 @@ def test_agent_repoints_the_trap_and_books_the_charge_through_the_verifier():
         _resp(_thinking(), _tool_use("search_bank_rows", date_from="2026-09-04", date_to=None, amount_min=10_000,
                                      amount_max=10_000, text_contains=None, status="open")),
         _resp(_tool_use("repoint_match", settlement_id="s1", from_txn="b1", return_txn="r1", to_txn="b2")),
-        _resp(_text("Credit b1 was returned by r1; moved payout s1 to the re-credit b2.")),
         _resp(_tool_use("book_journal", txn_id="c1", account="bank_charges")),
-        _resp(_text("Booked the NEFT charge.")),
     ])
     traces = run_agent(client, books)
+    assert len(client.calls) == 3 and client.responses == [], "no closing-summary call once an item is recorded"
 
     assert [t["item"] for t in traces] == ["r1", "c1"], "b2 was closed by the r1 case, so it is skipped"
     assert all(t["outcome"] == "closed" for t in traces)
@@ -89,7 +88,6 @@ def test_a_wrong_action_is_rejected_and_the_reason_goes_back_to_the_model():
     client = FakeClient([
         _resp(_tool_use("book_journal", txn_id="r1", account="interest_income")),   # a debit can't be interest
         _resp(_tool_use("escalate", item="r1", reason="unsure")),
-        _resp(_text("Escalated.")),
     ])
     trace = run_case(client, Workspace(books), "bank_row", "r1")
     rejected = trace["steps"][0]["result"]
@@ -97,7 +95,8 @@ def test_a_wrong_action_is_rejected_and_the_reason_goes_back_to_the_model():
     sent_back = client.calls[1]["messages"][-1]["content"][0]
     assert "not a credit" in sent_back["content"]
     assert books.state() == before
-    assert trace["outcome"] == "still_open"
+    assert trace["outcome"] == "escalated" and len(client.calls) == 2
+    assert [e["action"]["type"] for e in books.log] == ["book_journal", "escalate"], "escalated once, not twice"
 
 
 def test_step_cap_stops_the_case_and_escalates():
@@ -179,3 +178,10 @@ def test_open_items_put_debits_first_and_payouts_last():
 def test_every_tool_is_documented():
     assert len({t["name"] for t in TOOLS}) == len(TOOLS)
     assert all(t["description"] for t in TOOLS)
+
+
+def test_a_case_that_ends_without_acting_is_escalated_by_code():
+    books = _trap_books()
+    trace = run_case(FakeClient([_resp(_text("Not sure what this is."))]), Workspace(books), "bank_row", "r1")
+    assert trace["outcome"] == "still_open" and books.row["r1"]["status"] == "open"
+    assert books.log[-1]["action"]["type"] == "escalate"
