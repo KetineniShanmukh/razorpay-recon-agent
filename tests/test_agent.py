@@ -130,6 +130,7 @@ def test_request_shape_for_opus_5_5():
     assert call["betas"] == ["server-side-fallback-2026-07-01"] and call["fallbacks"] == "default"
     assert "thinking" not in call, "thinking can't be disabled on Opus 5.5; leave it at the default"
     assert "tool_choice" not in call, "forced tool_choice is a 400 on Opus 5.5"
+    assert call["system"][0]["cache_control"] == {"type": "ephemeral"}, "tools + system cached across cases"
     for tool in call["tools"]:
         assert tool["strict"] is True
         schema = tool["input_schema"]

@@ -219,8 +219,12 @@ def run_case(client, ws: Workspace, kind: str, item_id: str, hint: str | None = 
         response = client.beta.messages.create(
             model=MODEL, max_tokens=MAX_TOKENS, output_config={"effort": EFFORT},
             betas=[FALLBACK_BETA], fallbacks="default",
-            cache_control={"type": "ephemeral"},   # system prompt + tools are identical across cases
-            system=SYSTEM_PROMPT, tools=TOOLS, messages=messages,
+            # Two cache breakpoints. The explicit one on the system prompt caches tools + system, which are
+            # identical across cases (without it, every case's first call re-wrote ~2.8k tokens - measured in
+            # the seed 40 smoke test). The top-level one caches the growing conversation within a case.
+            cache_control={"type": "ephemeral"},
+            system=[{"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
+            tools=TOOLS, messages=messages,
         )
         trace["served_by"].append(response.model)
         trace["usage"].append(_usage(response))
