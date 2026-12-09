@@ -169,3 +169,87 @@ def evaluate_hop_c(output: dict, ground_truth_3way: dict) -> dict:
         "by_noise": by_noise,
         "mistakes": mistakes,
     }
+
+
+# What the hop C classifier should call each injected situation.
+_EXPECTED_PAYOUT_TYPE = {
+    "credit_net_of_charge": "short_credit_candidate",
+    "clubbed_net_of_charge": "short_bulk_credit_candidate",
+    "reversed_recredit": "reversed_credit",
+    "missing_credit": "credit_not_found",
+}
+_EXPECTED_ROW_TYPE = {
+    "bank_charge": {"bank_charge_debit"},
+    "reversal_debit": {"reversal_debit"},
+    "unrelated_credit": {"interest_credit", "non_gateway_credit"},
+    "settlement_credit": {"unidentified_gateway_credit"},  # only if the rules left it unplaced
+}
+
+
+def evaluate_hop_c_exceptions(exceptions: list[dict], hop_c_output: dict, ground_truth_3way: dict) -> dict:
+    """Score the hop C classifier against ground truth.
+
+    - label accuracy: does each leftover item get the type matching what
+      really happened? Payouts the rules settled correctly must get no
+      exception at all (anything else is a false alarm).
+    - hint accuracy: where the classifier offers candidates or linked rows,
+      do they contain the true answer? The agent starts from these.
+    """
+    truth = ground_truth_3way["hop_c"]
+    payout_truth = {t["settlement_id"]: t for t in truth["settlements"]}
+    row_truth = {r["txn_id"]: r for r in truth["bank_rows"]}
+    by_id = {(e["subject"], e["id"]): e for e in exceptions}
+    matched_txns = {m["txn_id"] for m in hop_c_output["matches"]}
+
+    labels = {"correct": 0, "total": 0}
+    hints = {"correct": 0, "total": 0}
+    mistakes = []
+
+    def _check_hint(e: dict, ok: bool) -> None:
+        hints["total"] += 1
+        hints["correct"] += ok
+        if not ok:
+            mistakes.append({"id": e["id"], "type": e["type"], "error": "hint_misses_truth"})
+
+    for sid, t in payout_truth.items():
+        e = by_id.get(("settlement", sid))
+        want = _EXPECTED_PAYOUT_TYPE.get(t["noise"])
+        if want is None:
+            if e is not None:
+                mistakes.append({"id": sid, "type": e["type"], "error": "false_alarm", "noise": t["noise"]})
+            continue
+        labels["total"] += 1
+        got = e["type"] if e else None
+        if got != want:
+            mistakes.append({"id": sid, "error": "wrong_label", "noise": t["noise"], "got": got, "want": want})
+            continue
+        labels["correct"] += 1
+        true_group = sorted(row_truth[t["bank_txn_id"]]["settlement_ids"]) if t["bank_txn_id"] else None
+        if want in ("short_credit_candidate", "short_bulk_credit_candidate"):
+            _check_hint(e, true_group in [sorted(c) for c in e["candidates"]]
+                        and t["bank_txn_id"] in e["related_txn_ids"])
+        elif want == "reversed_credit":
+            _check_hint(e, t["bank_txn_id"] in e["related_txn_ids"])
+
+    for txn_id, r in row_truth.items():
+        e = by_id.get(("bank_row", txn_id))
+        if r["kind"] in ("reversed_credit",) or (r["kind"] == "settlement_credit" and txn_id in matched_txns):
+            continue  # explained via its payout or the rules' match
+        labels["total"] += 1
+        got = e["type"] if e else None
+        if got not in _EXPECTED_ROW_TYPE[r["kind"]]:
+            mistakes.append({"id": txn_id, "error": "wrong_label", "kind": r["kind"], "got": got})
+            continue
+        labels["correct"] += 1
+        if got == "unidentified_gateway_credit":
+            _check_hint(e, sorted(r["settlement_ids"]) in [sorted(c) for c in e["candidates"]])
+        elif got == "bank_charge_debit" and e["related_txn_ids"]:
+            _check_hint(e, e["related_txn_ids"] == [r["linked_txn_id"]])
+
+    return {
+        "label_accuracy": round(labels["correct"] / labels["total"], 4) if labels["total"] else 1.0,
+        "labels": labels,
+        "hint_accuracy": round(hints["correct"] / hints["total"], 4) if hints["total"] else 1.0,
+        "hints": hints,
+        "mistakes": mistakes,
+    }

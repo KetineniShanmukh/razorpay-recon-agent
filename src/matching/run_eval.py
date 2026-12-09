@@ -12,11 +12,12 @@ import json
 from pathlib import Path
 
 from src.exceptions.classifier import classify_exceptions, summarize_exceptions
+from src.exceptions.hop_c_classifier import classify_hop_c
 from src.ingest.razorpay_style_generator import generate_payments
 from src.ingest.settlement_chain import build_settlement_chain
 from src.ingest.synthetic_ledger import generate_ledger
 from src.matching.engine import run_matching
-from src.matching.evaluate import evaluate, evaluate_hop_b, evaluate_hop_c
+from src.matching.evaluate import evaluate, evaluate_hop_b, evaluate_hop_c, evaluate_hop_c_exceptions
 from src.matching.hop_b import reconcile_hop_b
 from src.matching.hop_c import reconcile_hop_c
 from src.matching.llm_resolve import resolve_with_llm
@@ -155,15 +156,17 @@ def _print_hop_c_report(chain: dict) -> None:
     for noise, v in scored["by_noise"].items():
         print(f"    {noise:<15} {v['correct']}/{v['total']}")
 
+    exceptions = classify_hop_c(chain["settlements"], chain["bank_statement"], out)
+    labelled = evaluate_hop_c_exceptions(exceptions, out, chain["ground_truth"])
     print()
-    print(f"Unmatched payouts: {out['unmatched_settlement_ids'] or 'none'}")
-    rows = {r["txn_id"]: r for r in chain["bank_statement"]}
-    print("Bank rows no payout explains (for the exception list / agent):")
-    for txn_id in out["unmatched_bank_txn_ids"]:
-        r = rows[txn_id]
-        amount = f"+{r['credit']:,.2f}" if r["credit"] else f"-{r['debit']:,.2f}"
-        print(f"  {txn_id} {r['txn_date']} {amount:>12}  {r['narration']}")
-
+    print(f"Hop C exception list: {len(exceptions)} item(s) the rules left, every one classified:")
+    for e in exceptions:
+        marker = "BREAK" if e["severity"] == "break" else "ok   "
+        print(f"  {marker} [{e['type']}] {e['id']} - {e['explanation']}")
+    print(f"  Classifier vs truth: labels {labelled['labels']['correct']}/{labelled['labels']['total']}, "
+          f"candidate hints containing the true answer {labelled['hints']['correct']}/{labelled['hints']['total']}")
+    for m in labelled["mistakes"]:
+        print(f"    classifier mistake: {m}")
     print()
     if scored["mistakes"]:
         print(f"{len(scored['mistakes'])} hop C mistake(s) vs ground truth - honest, not cherry-picked:")
