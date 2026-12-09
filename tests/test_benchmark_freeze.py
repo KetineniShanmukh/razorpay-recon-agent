@@ -61,3 +61,26 @@ def test_generated_benchmark_data_is_byte_for_byte_unchanged():
     assert digest.hexdigest() == FROZEN_FINGERPRINT, (
         f"Benchmark data changed since it was frozen on {FROZEN_ON}. If deliberate, see this file's docstring."
     )
+
+
+# Rule baselines frozen 2026-12-09, BEFORE any held-out bank format existed
+# (docs/THREE_WAY_PLAN.md, "Revised evaluation design"). The held-out test is
+# only fair if the rules can't be adjusted after seeing the held-out formats,
+# so any edit to these files fails here. Line endings are normalised so the
+# hash is the same on Windows checkouts and Linux CI.
+RULES_FROZEN_ON = "2026-12-09"
+FROZEN_RULE_SOURCES = {
+    "src/matching/hop_c.py": "63dc04457f69c69514ff160f7c83a1f5e75e7ee6ccb9b0c9f0536d4c3956158a",
+    "src/matching/hop_c_v2.py": "6aa5e30e929a7d576bb214403e390baaca956e8200f66c1fd0a665cefcb238ab",
+}
+
+
+def test_rule_baselines_are_frozen_before_the_held_out_test():
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    for path, frozen in FROZEN_RULE_SOURCES.items():
+        source = (root / path).read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert hashlib.sha256(source.encode()).hexdigest() == frozen, (
+            f"{path} changed after the rules were frozen on {RULES_FROZEN_ON}. The held-out comparison "
+            f"is only fair if the rules are never tuned after the held-out formats exist."
+        )

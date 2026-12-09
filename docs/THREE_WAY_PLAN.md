@@ -124,6 +124,21 @@ Metrics per system:
 
 **Cost control:** live runs only when needed, with a cost estimate before each multi-seed sweep. CI and tests use a fake client plus recorded agent traces, so they need no API key, same as today.
 
+## Revised evaluation design (decided 2026-12-09, after M4)
+
+**Why it changed:** M4 showed that every hard hop C case in the generator had exactly one correct near candidate. A one-line rule extension solves the hardened benchmark, so "agent beats the frozen rules" would be a rigged win: I design the generator, so every hard case I invent is one I can also write a rule for. The agent gets two honest jobs instead.
+
+**Job 1: robustness on bank formats the rules were never written for (held-out test).**
+- *Dev format:* today's statement (HDFC-style narration, `NEFT CR-RAZORPAY SOFTWARE PVT LTD-<UTR>`). The rules are developed and tuned only on this.
+- *Rules v1* = the M3 rules (frozen). *Rules v2* = v1 plus the obvious extensions M4 revealed: ignore credits the bank returned, then match the re-credit; accept a credit short by a bank charge (Rs.50 or less) when the candidate is unique on both sides. v2 is the strongest rule baseline I can write *without seeing the held-out formats*.
+- *Held-out formats:* 2-3 more bank statement styles (other banks' narration conventions, UTR placement, date and amount formatting), modelled on publicly documented narration patterns, not on what the rules handle.
+- **Protocol (why this is fair even though I write both sides):** rules v1 and v2 and their dev-set numbers are committed *before* any held-out format code exists, so the git history proves the order. After that commit the rules are never touched again. Held-out results for all three systems are reported as they come, including any format where rules hold up and the agent does not.
+- Accepted weakness, stated publicly: the held-out formats are still written by the same person. A blind writer would be stronger; noted as a limitation.
+
+**Job 2: the follow-up work (what an analyst does after matching).** For each exception the classifier raises, the agent proposes an action: a journal entry for a bank charge or interest, a dispute to the gateway for a missing credit (quoting the UTR, amount and date), re-pointing a reversed match to its re-credit, or escalation. **Code verifies every action**: journal entries must balance to the paisa, every cited record must exist, and amounts must match the records. Scored against ground truth: correct action type, verified, and wrong-action rate (the costly one).
+
+**Headline table (M6):** rows = rules v1, rules v2, rules v2 + agent; columns = dev-format accuracy, held-out-format accuracy (per format), wrong-match rate, follow-up actions correct and verified, cost per case.
+
 ## Product surface
 
 - **Dashboard:** a new "Money trail" view. Pick any payment and see ledger row → payment → settlement → bank credit, with any break highlighted. A break queue grouped by hop and type. An agent-trace viewer (each tool call and the verifier verdict). The existing hop-A view stays.
@@ -140,13 +155,15 @@ Each milestone ends with a walkthrough of what was built, so the learning track 
 | M2 | Hop B rules: recon join, fee check, settlement-total check | Tests + measured detection on generated data |
 | M3 | Hop C rules: UTR match, amount/date match, bounded subset-sum | Tests incl. ambiguous-subset cases |
 | M4 | Break classifier for hops B/C (human-readable explanations) | Every unresolved item has a type + explanation |
+| M4.5 | Rules v2 on the dev format; measure v1 vs v2; freeze both | Committed **before** any held-out format code |
+| M4.6 | Held-out bank formats (2-3) + v1/v2 measured on them | Generator tests; rules numbers recorded untouched |
 | M5 | Agent: tools, manual loop, verifier, trace, fake-client tests | Adversarial tests: verifier rejects a bad resolution; cap → escalate; no double claims |
 | M6 | Eval harness: 3-system comparison, multi-seed, cost report | Real numbers in a table, mistakes listed |
 | M7 | Dashboard money-trail + agent-trace views; README, pitch, application answers | Verified live in browser; deployed |
 | M8 | Resubmit through the reopened form | Submitted |
 
 ## Explicitly out of scope
-- Real bank file formats (MT940/CAMT), multi-currency, multiple gateways.
+- Real bank file formats (MT940/CAMT), multi-currency, multiple gateways. (M4.6 varies *narration styles inside a CSV statement*, not file formats.)
 - RAG. Revisit only after M6, if the eval shows a failure pattern that retrieval would plausibly fix.
 - Any change to hop A beyond what the new pipeline needs.
 
