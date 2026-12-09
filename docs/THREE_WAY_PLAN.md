@@ -135,6 +135,26 @@ Metrics per system:
 - **Protocol (why this is fair even though I write both sides):** rules v1 and v2 and their dev-set numbers are committed *before* any held-out format code exists, so the git history proves the order. After that commit the rules are never touched again. Held-out results for all three systems are reported as they come, including any format where rules hold up and the agent does not.
 - Accepted weakness, stated publicly: the held-out formats are still written by the same person. A blind writer would be stronger; noted as a limitation.
 
+### M4.6 held-out formats: design and predictions (written before any format code)
+
+Each format re-renders the *same* frozen dev statement: same rows, txn ids, dates and amounts, same ground truth. Only the text changes: narration wording and where the UTR sits. So any score change comes from wording, not from different data. The columns stay the same (plus an optional `ref_no`). Parsing different CSV layouts is a separate problem and out of scope.
+
+How Indian bank statements really differ (the dimensions):
+| Dimension | Dev (HDFC-style) | A: star-separated (SBI-style) | B: abbreviated (ICICI-style) | C: reference column |
+|---|---|---|---|---|
+| Credit narration | `NEFT CR-RAZORPAY SOFTWARE PVT LTD-<UTR>` | `BY TRANSFER-NEFT*<UTR>*RAZORPAY SOFTWARE*` | `NEFT-YESBN<UTR>-RAZORPAY SOFTWARE PRIVA` (fixed-width cut) | `NEFT INWARD-RAZORPAY SOFTWARE PVT LTD`, UTR in `ref_no` |
+| Return wording | `NEFT RETURN-<UTR>-...` | `TO TRANSFER-NEFT RETURN*<UTR>*` | `NEFT RTN-<UTR>-BENEFICIARY ACCT CLOSED` | `NEFT REV-INWARD RETURN`, UTR in `ref_no` |
+| Charge wording | `NEFT INWARD CHGS INCL GST` | `TO TRANSFER-NEFT CHGS` | `NEFT CHRG+GST` | `SERVICE CHARGES GST` |
+| Truncated / missing UTR | kept exactly as in dev | same | same | same, in `ref_no` |
+
+**Known bias, stated up front:** I know the frozen rules look for digits in the narration, the word RAZORPAY and the word RETURN. Every format keeps RAZORPAY: I have no evidence banks drop it, so removing it would just be me picking a failure. Format A changes only separators and is a control, where the rules *should* hold up. B and C change things real statements do change: the word for a return, and moving the UTR into a reference column.
+
+**Predictions (dev: v1 83.9%, v2 100%; 40 seeds, 938 payouts):**
+- A: v1 about 83.9%, v2 about 100%. Nothing the rules depend on changes.
+- B: v1 about 83.9%. v2 falls to about 97.7%: it misses the word RTN, so it falls for all 22 reversal traps (22/938 = 2.3%).
+- C: no UTR in the narration, so v1's stages 1-2 fail and everything falls back to amount + date. v1 loses the delayed credits (4-8 days late, 39 payouts) and anything without a unique exact amount, so well below dev, roughly 75-80%. v2 recovers the delayed credits through late_exact but misses REV, so about 97% (it loses the reversal traps).
+- Overall prediction: **the rules mostly hold up on held-out formats.** The agent's measurable edge in job 1 is likely small (the reversal traps, plus whatever C costs). So job 2 (verified follow-up actions) has to carry the agent's value. This is written down now so the result can't be reframed afterwards.
+
 **Job 2: the follow-up work (what an analyst does after matching).** For each exception the classifier raises, the agent proposes an action: a journal entry for a bank charge or interest, a dispute to the gateway for a missing credit (quoting the UTR, amount and date), re-pointing a reversed match to its re-credit, or escalation. **Code verifies every action**: journal entries must balance to the paisa, every cited record must exist, and amounts must match the records. Scored against ground truth: correct action type, verified, and wrong-action rate (the costly one).
 
 **Headline table (M6):** rows = rules v1, rules v2, rules v2 + agent; columns = dev-format accuracy, held-out-format accuracy (per format), wrong-match rate, follow-up actions correct and verified, cost per case.
