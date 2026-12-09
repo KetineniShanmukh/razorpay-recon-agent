@@ -72,6 +72,9 @@ RULES_FROZEN_ON = "2026-12-09"
 FROZEN_RULE_SOURCES = {
     "src/matching/hop_c.py": "63dc04457f69c69514ff160f7c83a1f5e75e7ee6ccb9b0c9f0536d4c3956158a",
     "src/matching/hop_c_v2.py": "6aa5e30e929a7d576bb214403e390baaca956e8200f66c1fd0a665cefcb238ab",
+    # Held-out formats, frozen 2026-12-09 after the rules were measured on them and BEFORE
+    # any agent code, so the formats can't be adjusted after seeing the agent's results.
+    "src/ingest/bank_formats.py": "9ddafb0038b550cb02cac4464bbd1ad87f1c2b24dbf527c2bab584381a1cf0fc",
 }
 
 
